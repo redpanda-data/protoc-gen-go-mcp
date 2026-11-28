@@ -25,10 +25,12 @@ import (
 	"strings"
 
 	"buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
+	"github.com/redpanda-data/protoc-gen-go-mcp/pkg/mcpv1"
 	"github.com/redpanda-data/protoc-gen-go-mcp/pkg/runtime"
 	"google.golang.org/genproto/googleapis/api/annotations"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
+	"google.golang.org/protobuf/types/descriptorpb"
 )
 
 // SchemaOptions controls JSON schema generation behavior.
@@ -551,17 +553,20 @@ func MangleHeadIfTooLong(name string, maxLen int) string {
 	return hashPrefix + "_" + tail
 }
 
-// ToolForMethod generates the MCP tool definition for a given RPC method
-// descriptor (input and output JSON schemas plus name and description).
+// ToolForMethod generates the MCP tool definition for an RPC method.
 func ToolForMethod(method protoreflect.MethodDescriptor, comment string) runtime.Tool {
-	toolName := ToolNameForMethod(method)
-	description := CleanComment(comment)
+	return toolForMethod(method, ToolNameForMethod(method), comment, SchemaOptions{})
+}
 
+func toolForMethod(method protoreflect.MethodDescriptor, name, comment string, opts SchemaOptions) runtime.Tool {
+	methodOptions, _ := method.Options().(*descriptorpb.MethodOptions)
+	readOnly, _ := proto.GetExtension(methodOptions, mcpv1.E_ReadOnlyHint).(bool)
 	return runtime.Tool{
-		Name:            toolName,
-		Description:     description,
-		RawInputSchema:  marshalTopLevelSchema(method.Input(), SchemaOptions{}),
-		RawOutputSchema: marshalTopLevelSchema(method.Output(), SchemaOptions{}),
+		Name:            name,
+		Description:     CleanComment(comment),
+		RawInputSchema:  marshalTopLevelSchema(method.Input(), opts),
+		RawOutputSchema: marshalTopLevelSchema(method.Output(), opts),
+		ReadOnlyHint:    readOnly,
 	}
 }
 

@@ -62,7 +62,10 @@ import (
 
 var (
 {{- range $key, $val := .Tools }}
-  {{$key}}Tool = {{ printf "%#v" $val }}
+  {{$key}}Tool = runtime.Tool{Name: {{ printf "%q" $val.Name }},
+    {{- printf " Description: %q," $val.Description }}
+    {{- printf " RawInputSchema: %#v, RawOutputSchema: %#v" $val.RawInputSchema $val.RawOutputSchema }}
+    {{- if $val.ReadOnlyHint }}, ReadOnlyHint: true{{ end }}}
 {{- end }}
 )
 

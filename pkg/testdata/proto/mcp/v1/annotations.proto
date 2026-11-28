@@ -32,4 +32,7 @@ extend google.protobuf.MethodOptions {
   // within the same service (one service is one MCP server
   // registration; different services may reuse a name).
   string tool_name = 58800;
+
+  // read_only_hint indicates that the tool does not modify its environment.
+  bool read_only_hint = 58801;
 }

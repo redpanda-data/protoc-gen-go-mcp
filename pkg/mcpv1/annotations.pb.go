@@ -31,6 +31,14 @@ var file_mcp_v1_annotations_proto_extTypes = []protoimpl.ExtensionInfo{
 		Tag:           "bytes,58800,opt,name=tool_name",
 		Filename:      "mcp/v1/annotations.proto",
 	},
+	{
+		ExtendedType:  (*descriptorpb.MethodOptions)(nil),
+		ExtensionType: (*bool)(nil),
+		Field:         58801,
+		Name:          "mcp.v1.read_only_hint",
+		Tag:           "varint,58801,opt,name=read_only_hint",
+		Filename:      "mcp/v1/annotations.proto",
+	},
 }
 
 // Extension fields to descriptorpb.MethodOptions.
@@ -59,6 +67,10 @@ var (
 	//
 	// optional string tool_name = 58800;
 	E_ToolName = &file_mcp_v1_annotations_proto_extTypes[0]
+	// read_only_hint indicates that the tool does not modify its environment.
+	//
+	// optional bool read_only_hint = 58801;
+	E_ReadOnlyHint = &file_mcp_v1_annotations_proto_extTypes[1]
 )
 
 var File_mcp_v1_annotations_proto protoreflect.FileDescriptor
@@ -66,7 +78,8 @@ var File_mcp_v1_annotations_proto protoreflect.FileDescriptor
 const file_mcp_v1_annotations_proto_rawDesc = "" +
 	"\n" +
 	"\x18mcp/v1/annotations.proto\x12\x06mcp.v1\x1a google/protobuf/descriptor.proto:=\n" +
-	"\ttool_name\x12\x1e.google.protobuf.MethodOptions\x18\xb0\xcb\x03 \x01(\tR\btoolNameB<Z:github.com/redpanda-data/protoc-gen-go-mcp/pkg/mcpv1;mcpv1b\x06proto3"
+	"\ttool_name\x12\x1e.google.protobuf.MethodOptions\x18\xb0\xcb\x03 \x01(\tR\btoolName:F\n" +
+	"\x0eread_only_hint\x12\x1e.google.protobuf.MethodOptions\x18\xb1\xcb\x03 \x01(\bR\freadOnlyHintB<Z:github.com/redpanda-data/protoc-gen-go-mcp/pkg/mcpv1;mcpv1b\x06proto3"
 
 var file_mcp_v1_annotations_proto_goTypes = []any{
 	(*descriptorpb.MethodOptions)(nil), // 0: google.protobuf.MethodOptions
@@ -74,10 +87,11 @@ var file_mcp_v1_annotations_proto_goTypes = []any{
 
 var file_mcp_v1_annotations_proto_depIdxs = []int32{
 	0, // 0: mcp.v1.tool_name:extendee -> google.protobuf.MethodOptions
-	1, // [1:1] is the sub-list for method output_type
-	1, // [1:1] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	0, // [0:1] is the sub-list for extension extendee
+	0, // 1: mcp.v1.read_only_hint:extendee -> google.protobuf.MethodOptions
+	2, // [2:2] is the sub-list for method output_type
+	2, // [2:2] is the sub-list for method input_type
+	2, // [2:2] is the sub-list for extension type_name
+	0, // [0:2] is the sub-list for extension extendee
 	0, // [0:0] is the sub-list for field type_name
 }
 
@@ -93,7 +107,7 @@ func file_mcp_v1_annotations_proto_init() {
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_mcp_v1_annotations_proto_rawDesc), len(file_mcp_v1_annotations_proto_rawDesc)),
 			NumEnums:      0,
 			NumMessages:   0,
-			NumExtensions: 1,
+			NumExtensions: 2,
 			NumServices:   0,
 		},
 		GoTypes:           file_mcp_v1_annotations_proto_goTypes,
