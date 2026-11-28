@@ -111,12 +111,7 @@ func RegisterService(s runtime.MCPServer, sd protoreflect.ServiceDescriptor, han
 		}
 		seenNames[toolName] = true
 
-		tool := runtime.Tool{
-			Name:            toolName,
-			Description:     CleanComment(comment),
-			RawInputSchema:  marshalTopLevelSchema(method.Input(), schemaOpts),
-			RawOutputSchema: marshalTopLevelSchema(method.Output(), schemaOpts),
-		}
+		tool := toolForMethod(method, toolName, comment, schemaOpts)
 
 		// Apply name prefix and extra properties
 		if opts.NamePrefix != "" {

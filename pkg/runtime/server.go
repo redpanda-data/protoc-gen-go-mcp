@@ -34,6 +34,7 @@ type Tool struct {
 	Description     string
 	RawInputSchema  json.RawMessage
 	RawOutputSchema json.RawMessage
+	ReadOnlyHint    bool
 }
 
 // ToolHandler is the callback invoked when an MCP client calls a tool.

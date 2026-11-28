@@ -34,6 +34,7 @@ service ToolNamingService {
   // Configured: emitted exactly as authored, no service prefix.
   rpc GetDashboard(ToolNamingRequest) returns (ToolNamingResponse) {
     option (mcp.v1.tool_name) = "get_dashboard";
+    option (mcp.v1.read_only_hint) = true;
   }
 
   // Derived: full proto path with underscores, unchanged behavior.

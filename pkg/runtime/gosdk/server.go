@@ -55,6 +55,9 @@ func (w *server) AddTool(tool runtime.Tool, handler runtime.ToolHandler) {
 	if len(tool.RawOutputSchema) > 0 {
 		mcpTool.OutputSchema = json.RawMessage(tool.RawOutputSchema)
 	}
+	if tool.ReadOnlyHint {
+		mcpTool.Annotations = &mcp.ToolAnnotations{ReadOnlyHint: true}
+	}
 
 	w.s.AddTool(mcpTool, func(ctx context.Context, request *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 		var args map[string]any

@@ -132,9 +132,9 @@ const file_testdata_tool_naming_proto_rawDesc = "" +
 	"\x11ToolNamingRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\",\n" +
 	"\x12ToolNamingResponse\x12\x16\n" +
-	"\x06result\x18\x01 \x01(\tR\x06result2\xb3\x02\n" +
-	"\x11ToolNamingService\x12\\\n" +
-	"\fGetDashboard\x12\x1b.testdata.ToolNamingRequest\x1a\x1c.testdata.ToolNamingResponse\"\x11\x82\xdb\x1c\rget_dashboard\x12H\n" +
+	"\x06result\x18\x01 \x01(\tR\x06result2\xb7\x02\n" +
+	"\x11ToolNamingService\x12`\n" +
+	"\fGetDashboard\x12\x1b.testdata.ToolNamingRequest\x1a\x1c.testdata.ToolNamingResponse\"\x15\x82\xdb\x1c\rget_dashboard\x88\xdb\x1c\x01\x12H\n" +
 	"\tGetWidget\x12\x1b.testdata.ToolNamingRequest\x1a\x1c.testdata.ToolNamingResponse\"\x00\x12v\n" +
 	"7GetEquityResearchReportForInstitutionalAndRetailClients\x12\x1b.testdata.ToolNamingRequest\x1a\x1c.testdata.ToolNamingResponse\"\x00B\xa8\x01\n" +
 	"\fcom.testdataB\x0fToolNamingProtoP\x01ZGgithub.com/redpanda-data/protoc-gen-go-mcp/pkg/testdata/gen/go/testdata\xa2\x02\x03TXX\xaa\x02\bTestdata\xca\x02\bTestdata\xe2\x02\x14Testdata\\GPBMetadata\xea\x02\bTestdatab\x06proto3"
