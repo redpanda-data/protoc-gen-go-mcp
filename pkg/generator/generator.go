@@ -15,10 +15,12 @@
 package generator
 
 import (
+	"encoding/json"
 	"fmt"
 	"go/token"
 	"path"
 	"path/filepath"
+	"strings"
 	"text/template"
 
 	"github.com/redpanda-data/protoc-gen-go-mcp/pkg/gen"
@@ -62,7 +64,7 @@ import (
 
 var (
 {{- range $key, $val := .Tools }}
-  {{$key}}Tool = {{ printf "%#v" $val }}
+  {{$key}}Tool = {{ toolLiteral $val }}
 {{- end }}
 )
 
@@ -270,6 +272,19 @@ type TplParams struct {
 	Services    map[string]map[string]Tool
 }
 
+// toolLiteral writes tool as a Go composite literal. fmt's %#v names a
+// json.RawMessage by its underlying type, which is jsontext.Value under Go's
+// JSONv2 experiment (default since Go 1.27), and the generated file never
+// imports jsontext, so the schemas are written as json.RawMessage here.
+func toolLiteral(tool runtime.Tool) string {
+	rawMessage := func(schema json.RawMessage) string {
+		return "json.RawMessage" + strings.TrimPrefix(fmt.Sprintf("%#v", []byte(schema)), "[]byte")
+	}
+
+	return fmt.Sprintf("runtime.Tool{Name:%q, Description:%q, RawInputSchema:%s, RawOutputSchema:%s}",
+		tool.Name, tool.Description, rawMessage(tool.RawInputSchema), rawMessage(tool.RawOutputSchema))
+}
+
 type Tool struct {
 	RequestType  string
 	ResponseType string
@@ -327,7 +342,7 @@ func (g *FileGenerator) Generate(packageSuffix string) {
 	}
 
 	fileTpl := fileTemplate
-	tpl, err := template.New("gen").Parse(fileTpl)
+	tpl, err := template.New("gen").Funcs(template.FuncMap{"toolLiteral": toolLiteral}).Parse(fileTpl)
 	if err != nil {
 		g.gen.Error(err)
 		return
