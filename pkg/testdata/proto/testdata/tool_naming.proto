@@ -29,11 +29,16 @@ message ToolNamingResponse {
 // ToolNamingService pins the three tool-naming behaviors in golden
 // output: a configured (mcp.v1.tool_name), a plain derived name, and a
 // derived name long enough to be hash-truncated with a provider-safe
-// leading character.
+// leading character. GetDashboard also pins (mcp.v1.tool_annotations).
 service ToolNamingService {
   // Configured: emitted exactly as authored, no service prefix.
   rpc GetDashboard(ToolNamingRequest) returns (ToolNamingResponse) {
     option (mcp.v1.tool_name) = "get_dashboard";
+    option (mcp.v1.tool_annotations) = {
+      title: "Get dashboard"
+      read_only: true
+      open_world: false
+    };
   }
 
   // Derived: full proto path with underscores, unchanged behavior.

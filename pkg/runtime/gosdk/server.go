@@ -55,6 +55,17 @@ func (w *server) AddTool(tool runtime.Tool, handler runtime.ToolHandler) {
 	if len(tool.RawOutputSchema) > 0 {
 		mcpTool.OutputSchema = json.RawMessage(tool.RawOutputSchema)
 	}
+	if a := tool.Annotations; a != nil {
+		// go-sdk has plain bools for these two hints, so an explicit false
+		// is dropped; that equals the MCP default.
+		mcpTool.Annotations = &mcp.ToolAnnotations{
+			Title:           a.Title,
+			ReadOnlyHint:    a.ReadOnlyHint != nil && *a.ReadOnlyHint,
+			DestructiveHint: a.DestructiveHint,
+			IdempotentHint:  a.IdempotentHint != nil && *a.IdempotentHint,
+			OpenWorldHint:   a.OpenWorldHint,
+		}
+	}
 
 	w.s.AddTool(mcpTool, func(ctx context.Context, request *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 		var args map[string]any

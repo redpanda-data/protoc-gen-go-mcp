@@ -8,6 +8,7 @@ package mcpv1
 
 import (
 	reflect "reflect"
+	sync "sync"
 	unsafe "unsafe"
 
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -22,6 +23,95 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// ToolAnnotations mirrors the MCP ToolAnnotations object. An unset hint
+// is left out of the tool definition, so the client applies the MCP
+// default noted on each field.
+type ToolAnnotations struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// title is a human-readable title for the tool.
+	Title string `protobuf:"bytes,1,opt,name=title,proto3" json:"title,omitempty"`
+	// read_only means the tool does not modify its environment.
+	// MCP default: false.
+	ReadOnly *bool `protobuf:"varint,2,opt,name=read_only,json=readOnly,proto3,oneof" json:"read_only,omitempty"`
+	// destructive means the tool may perform destructive updates. It is
+	// meaningful only when read_only is false. MCP default: true.
+	Destructive *bool `protobuf:"varint,3,opt,name=destructive,proto3,oneof" json:"destructive,omitempty"`
+	// idempotent means repeated calls with the same arguments have no
+	// additional effect. It is meaningful only when read_only is false.
+	// MCP default: false.
+	Idempotent *bool `protobuf:"varint,4,opt,name=idempotent,proto3,oneof" json:"idempotent,omitempty"`
+	// open_world means the tool may interact with an open world of
+	// external entities, such as the web. MCP default: true.
+	OpenWorld     *bool `protobuf:"varint,5,opt,name=open_world,json=openWorld,proto3,oneof" json:"open_world,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ToolAnnotations) Reset() {
+	*x = ToolAnnotations{}
+	mi := &file_mcp_v1_annotations_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ToolAnnotations) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ToolAnnotations) ProtoMessage() {}
+
+func (x *ToolAnnotations) ProtoReflect() protoreflect.Message {
+	mi := &file_mcp_v1_annotations_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ToolAnnotations.ProtoReflect.Descriptor instead.
+func (*ToolAnnotations) Descriptor() ([]byte, []int) {
+	return file_mcp_v1_annotations_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *ToolAnnotations) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *ToolAnnotations) GetReadOnly() bool {
+	if x != nil && x.ReadOnly != nil {
+		return *x.ReadOnly
+	}
+	return false
+}
+
+func (x *ToolAnnotations) GetDestructive() bool {
+	if x != nil && x.Destructive != nil {
+		return *x.Destructive
+	}
+	return false
+}
+
+func (x *ToolAnnotations) GetIdempotent() bool {
+	if x != nil && x.Idempotent != nil {
+		return *x.Idempotent
+	}
+	return false
+}
+
+func (x *ToolAnnotations) GetOpenWorld() bool {
+	if x != nil && x.OpenWorld != nil {
+		return *x.OpenWorld
+	}
+	return false
+}
+
 var file_mcp_v1_annotations_proto_extTypes = []protoimpl.ExtensionInfo{
 	{
 		ExtendedType:  (*descriptorpb.MethodOptions)(nil),
@@ -29,6 +119,14 @@ var file_mcp_v1_annotations_proto_extTypes = []protoimpl.ExtensionInfo{
 		Field:         58800,
 		Name:          "mcp.v1.tool_name",
 		Tag:           "bytes,58800,opt,name=tool_name",
+		Filename:      "mcp/v1/annotations.proto",
+	},
+	{
+		ExtendedType:  (*descriptorpb.MethodOptions)(nil),
+		ExtensionType: (*ToolAnnotations)(nil),
+		Field:         58801,
+		Name:          "mcp.v1.tool_annotations",
+		Tag:           "bytes,58801,opt,name=tool_annotations",
 		Filename:      "mcp/v1/annotations.proto",
 	},
 }
@@ -59,25 +157,70 @@ var (
 	//
 	// optional string tool_name = 58800;
 	E_ToolName = &file_mcp_v1_annotations_proto_extTypes[0]
+	// tool_annotations publishes hints about the tool's behavior as the
+	// MCP tool's annotations, e.g.:
+	//
+	//	rpc GetDashboard(...) returns (...) {
+	//	  option (mcp.v1.tool_annotations) = { read_only: true };
+	//	}
+	//
+	// Hints are not guaranteed to be accurate; clients should not make
+	// security decisions based on them alone.
+	//
+	// optional mcp.v1.ToolAnnotations tool_annotations = 58801;
+	E_ToolAnnotations = &file_mcp_v1_annotations_proto_extTypes[1]
 )
 
 var File_mcp_v1_annotations_proto protoreflect.FileDescriptor
 
 const file_mcp_v1_annotations_proto_rawDesc = "" +
 	"\n" +
-	"\x18mcp/v1/annotations.proto\x12\x06mcp.v1\x1a google/protobuf/descriptor.proto:=\n" +
-	"\ttool_name\x12\x1e.google.protobuf.MethodOptions\x18\xb0\xcb\x03 \x01(\tR\btoolNameB<Z:github.com/redpanda-data/protoc-gen-go-mcp/pkg/mcpv1;mcpv1b\x06proto3"
+	"\x18mcp/v1/annotations.proto\x12\x06mcp.v1\x1a google/protobuf/descriptor.proto\"\xf5\x01\n" +
+	"\x0fToolAnnotations\x12\x14\n" +
+	"\x05title\x18\x01 \x01(\tR\x05title\x12 \n" +
+	"\tread_only\x18\x02 \x01(\bH\x00R\breadOnly\x88\x01\x01\x12%\n" +
+	"\vdestructive\x18\x03 \x01(\bH\x01R\vdestructive\x88\x01\x01\x12#\n" +
+	"\n" +
+	"idempotent\x18\x04 \x01(\bH\x02R\n" +
+	"idempotent\x88\x01\x01\x12\"\n" +
+	"\n" +
+	"open_world\x18\x05 \x01(\bH\x03R\topenWorld\x88\x01\x01B\f\n" +
+	"\n" +
+	"_read_onlyB\x0e\n" +
+	"\f_destructiveB\r\n" +
+	"\v_idempotentB\r\n" +
+	"\v_open_world:=\n" +
+	"\ttool_name\x12\x1e.google.protobuf.MethodOptions\x18\xb0\xcb\x03 \x01(\tR\btoolName:d\n" +
+	"\x10tool_annotations\x12\x1e.google.protobuf.MethodOptions\x18\xb1\xcb\x03 \x01(\v2\x17.mcp.v1.ToolAnnotationsR\x0ftoolAnnotationsB<Z:github.com/redpanda-data/protoc-gen-go-mcp/pkg/mcpv1;mcpv1b\x06proto3"
 
-var file_mcp_v1_annotations_proto_goTypes = []any{
-	(*descriptorpb.MethodOptions)(nil), // 0: google.protobuf.MethodOptions
+var (
+	file_mcp_v1_annotations_proto_rawDescOnce sync.Once
+	file_mcp_v1_annotations_proto_rawDescData []byte
+)
+
+func file_mcp_v1_annotations_proto_rawDescGZIP() []byte {
+	file_mcp_v1_annotations_proto_rawDescOnce.Do(func() {
+		file_mcp_v1_annotations_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_mcp_v1_annotations_proto_rawDesc), len(file_mcp_v1_annotations_proto_rawDesc)))
+	})
+	return file_mcp_v1_annotations_proto_rawDescData
 }
 
+var (
+	file_mcp_v1_annotations_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
+	file_mcp_v1_annotations_proto_goTypes  = []any{
+		(*ToolAnnotations)(nil),            // 0: mcp.v1.ToolAnnotations
+		(*descriptorpb.MethodOptions)(nil), // 1: google.protobuf.MethodOptions
+	}
+)
+
 var file_mcp_v1_annotations_proto_depIdxs = []int32{
-	0, // 0: mcp.v1.tool_name:extendee -> google.protobuf.MethodOptions
-	1, // [1:1] is the sub-list for method output_type
-	1, // [1:1] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	0, // [0:1] is the sub-list for extension extendee
+	1, // 0: mcp.v1.tool_name:extendee -> google.protobuf.MethodOptions
+	1, // 1: mcp.v1.tool_annotations:extendee -> google.protobuf.MethodOptions
+	0, // 2: mcp.v1.tool_annotations:type_name -> mcp.v1.ToolAnnotations
+	3, // [3:3] is the sub-list for method output_type
+	3, // [3:3] is the sub-list for method input_type
+	2, // [2:3] is the sub-list for extension type_name
+	0, // [0:2] is the sub-list for extension extendee
 	0, // [0:0] is the sub-list for field type_name
 }
 
@@ -86,18 +229,20 @@ func file_mcp_v1_annotations_proto_init() {
 	if File_mcp_v1_annotations_proto != nil {
 		return
 	}
+	file_mcp_v1_annotations_proto_msgTypes[0].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_mcp_v1_annotations_proto_rawDesc), len(file_mcp_v1_annotations_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   0,
-			NumExtensions: 1,
+			NumMessages:   1,
+			NumExtensions: 2,
 			NumServices:   0,
 		},
 		GoTypes:           file_mcp_v1_annotations_proto_goTypes,
 		DependencyIndexes: file_mcp_v1_annotations_proto_depIdxs,
+		MessageInfos:      file_mcp_v1_annotations_proto_msgTypes,
 		ExtensionInfos:    file_mcp_v1_annotations_proto_extTypes,
 	}.Build()
 	File_mcp_v1_annotations_proto = out.File

@@ -50,6 +50,15 @@ func (w *server) AddTool(tool runtime.Tool, handler runtime.ToolHandler) {
 		RawInputSchema:  json.RawMessage(tool.RawInputSchema),
 		RawOutputSchema: json.RawMessage(tool.RawOutputSchema),
 	}
+	if a := tool.Annotations; a != nil {
+		mcpTool.Annotations = mcp.ToolAnnotation{
+			Title:           a.Title,
+			ReadOnlyHint:    a.ReadOnlyHint,
+			DestructiveHint: a.DestructiveHint,
+			IdempotentHint:  a.IdempotentHint,
+			OpenWorldHint:   a.OpenWorldHint,
+		}
+	}
 	w.s.AddTool(mcpTool, func(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 		result, err := handler(ctx, &runtime.CallToolRequest{
 			Arguments: request.GetArguments(),

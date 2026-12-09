@@ -29,4 +29,40 @@ extend google.protobuf.MethodOptions {
   // within the same service (one service is one MCP server
   // registration; different services may reuse a name).
   string tool_name = 58800;
+
+  // tool_annotations publishes hints about the tool's behavior as the
+  // MCP tool's annotations, e.g.:
+  //
+  //   rpc GetDashboard(...) returns (...) {
+  //     option (mcp.v1.tool_annotations) = { read_only: true };
+  //   }
+  //
+  // Hints are not guaranteed to be accurate; clients should not make
+  // security decisions based on them alone.
+  ToolAnnotations tool_annotations = 58801;
+}
+
+// ToolAnnotations mirrors the MCP ToolAnnotations object. An unset hint
+// is left out of the tool definition, so the client applies the MCP
+// default noted on each field.
+message ToolAnnotations {
+  // title is a human-readable title for the tool.
+  string title = 1;
+
+  // read_only means the tool does not modify its environment.
+  // MCP default: false.
+  optional bool read_only = 2;
+
+  // destructive means the tool may perform destructive updates. It is
+  // meaningful only when read_only is false. MCP default: true.
+  optional bool destructive = 3;
+
+  // idempotent means repeated calls with the same arguments have no
+  // additional effect. It is meaningful only when read_only is false.
+  // MCP default: false.
+  optional bool idempotent = 4;
+
+  // open_world means the tool may interact with an open world of
+  // external entities, such as the web. MCP default: true.
+  optional bool open_world = 5;
 }

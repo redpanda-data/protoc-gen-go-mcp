@@ -45,7 +45,7 @@ generate:
     rm -rf pkg/testdata/gen/go/buf/
     rm -rf pkg/testdata/gen/go/mcp/
     cd pkg/testdata && buf build -o gen/descriptors.binpb --exclude-path buf/validate
-    go run mvdan.cc/gofumpt@latest -l -w pkg/testdata/
+    go run mvdan.cc/gofumpt@latest -l -w pkg/testdata/ pkg/mcpv1/
 
 # Install binary to GOPATH/bin
 install:
