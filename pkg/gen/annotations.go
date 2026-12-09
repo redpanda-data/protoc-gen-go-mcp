@@ -41,8 +41,19 @@ func toolAnnotationsOption(opts *descriptorpb.MethodOptions) *mcpv1.ToolAnnotati
 	if !m.Has(xd) {
 		return nil
 	}
-	msg, ok := m.Get(xd).Interface().(protoreflect.Message)
-	if !ok || msg.Descriptor().FullName() != (*mcpv1.ToolAnnotations)(nil).ProtoReflect().Descriptor().FullName() {
+	// Extensions are stored by field number, so another extension that a
+	// custom resolver placed at the same number must not be read as ours.
+	var msg protoreflect.Message
+	m.Range(func(fd protoreflect.FieldDescriptor, v protoreflect.Value) bool {
+		if fd.Number() != xd.Number() {
+			return true
+		}
+		if fd.FullName() == xd.FullName() {
+			msg, _ = v.Interface().(protoreflect.Message)
+		}
+		return false
+	})
+	if msg == nil || msg.Descriptor().FullName() != (*mcpv1.ToolAnnotations)(nil).ProtoReflect().Descriptor().FullName() {
 		return nil
 	}
 	if a, ok := msg.Interface().(*mcpv1.ToolAnnotations); ok {

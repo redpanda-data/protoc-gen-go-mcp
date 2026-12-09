@@ -57,6 +57,7 @@ go_test(
         "@com_github_onsi_gomega//:gomega",
         "@com_github_santhosh_tekuri_jsonschema_v5//:jsonschema",
         "@org_golang_google_protobuf//encoding/protojson",
+        "@org_golang_google_protobuf//encoding/protowire",
         "@org_golang_google_protobuf//proto",
         "@org_golang_google_protobuf//reflect/protodesc",
         "@org_golang_google_protobuf//reflect/protoreflect",
