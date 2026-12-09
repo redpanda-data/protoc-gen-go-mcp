@@ -1,6 +1,7 @@
 package generator
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -68,6 +69,64 @@ func TestListToolsAnnotations(t *testing.T) {
 			})
 		}
 	}
+}
+
+// TestListToolsAnnotations_AllHints pins how each adapter writes every hint.
+// go-sdk models readOnlyHint and idempotentHint as plain bools, so an explicit
+// false for those two is dropped; that equals the MCP default.
+func TestListToolsAnnotations_AllHints(t *testing.T) {
+	t.Parallel()
+
+	tools := map[string]*runtime.ToolAnnotations{
+		"all_true": {
+			ReadOnlyHint:    runtime.Bool(true),
+			DestructiveHint: runtime.Bool(true),
+			IdempotentHint:  runtime.Bool(true),
+			OpenWorldHint:   runtime.Bool(true),
+		},
+		"all_false": {
+			ReadOnlyHint:    runtime.Bool(false),
+			DestructiveHint: runtime.Bool(false),
+			IdempotentHint:  runtime.Bool(false),
+			OpenWorldHint:   runtime.Bool(false),
+		},
+	}
+	register := func(s runtime.MCPServer) {
+		for name, a := range tools {
+			s.AddTool(runtime.Tool{
+				Name:           name,
+				RawInputSchema: json.RawMessage(`{"type":"object"}`),
+				Annotations:    a,
+			}, func(context.Context, *runtime.CallToolRequest) (*runtime.CallToolResult, error) {
+				return runtime.NewToolResultText("ok"), nil
+			})
+		}
+	}
+	allTrue := map[string]any{"readOnlyHint": true, "destructiveHint": true, "idempotentHint": true, "openWorldHint": true}
+
+	t.Run("mark3labs", func(t *testing.T) {
+		t.Parallel()
+		g := NewWithT(t)
+		raw, s := mark3labs.NewServer("test", "1")
+		register(s)
+		got := listToolAnnotations(t, server.NewStreamableHTTPServer(raw, server.WithStateLess(true)))
+		g.Expect(got["all_true"]).To(Equal(allTrue))
+		g.Expect(got["all_false"]).To(Equal(map[string]any{
+			"readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false,
+		}))
+	})
+	t.Run("gosdk", func(t *testing.T) {
+		t.Parallel()
+		g := NewWithT(t)
+		raw, s := gosdk.NewServer("test", "1")
+		register(s)
+		got := listToolAnnotations(t, mcp.NewStreamableHTTPHandler(
+			func(*http.Request) *mcp.Server { return raw },
+			&mcp.StreamableHTTPOptions{Stateless: true, JSONResponse: true},
+		))
+		g.Expect(got["all_true"]).To(Equal(allTrue))
+		g.Expect(got["all_false"]).To(Equal(map[string]any{"destructiveHint": false, "openWorldHint": false}))
+	})
 }
 
 func listToolAnnotations(t *testing.T, handler http.Handler) map[string]map[string]any {

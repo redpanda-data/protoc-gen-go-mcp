@@ -15,18 +15,53 @@ import (
 // defaults.
 func ToolAnnotationsForMethod(method protoreflect.MethodDescriptor) *runtime.ToolAnnotations {
 	opts, ok := method.Options().(*descriptorpb.MethodOptions)
-	if !ok || opts == nil || !proto.HasExtension(opts, mcpv1.E_ToolAnnotations) {
+	if !ok || opts == nil {
 		return nil
 	}
-	a, _ := proto.GetExtension(opts, mcpv1.E_ToolAnnotations).(*mcpv1.ToolAnnotations)
+	a := toolAnnotationsOption(opts)
 	if a == nil {
 		return nil
 	}
 	return &runtime.ToolAnnotations{
 		Title:           a.GetTitle(),
-		ReadOnlyHint:    a.ReadOnly,
-		DestructiveHint: a.Destructive,
-		IdempotentHint:  a.Idempotent,
-		OpenWorldHint:   a.OpenWorld,
+		ReadOnlyHint:    copyBool(a.ReadOnly),
+		DestructiveHint: copyBool(a.Destructive),
+		IdempotentHint:  copyBool(a.Idempotent),
+		OpenWorldHint:   copyBool(a.OpenWorld),
 	}
+}
+
+// toolAnnotationsOption reads the option without proto.GetExtension, which
+// panics when the options were decoded with a dynamic resolver (e.g.
+// dynamicpb.NewTypes in a gateway): the stored value is then a
+// *dynamicpb.Message, so it is re-encoded into the generated type.
+func toolAnnotationsOption(opts *descriptorpb.MethodOptions) *mcpv1.ToolAnnotations {
+	xd := mcpv1.E_ToolAnnotations.TypeDescriptor()
+	m := opts.ProtoReflect()
+	if !m.Has(xd) {
+		return nil
+	}
+	msg, ok := m.Get(xd).Interface().(protoreflect.Message)
+	if !ok || msg.Descriptor().FullName() != (*mcpv1.ToolAnnotations)(nil).ProtoReflect().Descriptor().FullName() {
+		return nil
+	}
+	if a, ok := msg.Interface().(*mcpv1.ToolAnnotations); ok {
+		return a
+	}
+	b, err := proto.Marshal(msg.Interface())
+	if err != nil {
+		return nil
+	}
+	a := &mcpv1.ToolAnnotations{}
+	if err := proto.Unmarshal(b, a); err != nil {
+		return nil
+	}
+	return a
+}
+
+func copyBool(b *bool) *bool {
+	if b == nil {
+		return nil
+	}
+	return runtime.Bool(*b)
 }

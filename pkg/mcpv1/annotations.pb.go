@@ -7,12 +7,13 @@
 package mcpv1
 
 import (
-	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
-	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
-	descriptorpb "google.golang.org/protobuf/types/descriptorpb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
+
+	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
+	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	descriptorpb "google.golang.org/protobuf/types/descriptorpb"
 )
 
 const (
@@ -204,11 +205,14 @@ func file_mcp_v1_annotations_proto_rawDescGZIP() []byte {
 	return file_mcp_v1_annotations_proto_rawDescData
 }
 
-var file_mcp_v1_annotations_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
-var file_mcp_v1_annotations_proto_goTypes = []any{
-	(*ToolAnnotations)(nil),            // 0: mcp.v1.ToolAnnotations
-	(*descriptorpb.MethodOptions)(nil), // 1: google.protobuf.MethodOptions
-}
+var (
+	file_mcp_v1_annotations_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
+	file_mcp_v1_annotations_proto_goTypes  = []any{
+		(*ToolAnnotations)(nil),            // 0: mcp.v1.ToolAnnotations
+		(*descriptorpb.MethodOptions)(nil), // 1: google.protobuf.MethodOptions
+	}
+)
+
 var file_mcp_v1_annotations_proto_depIdxs = []int32{
 	1, // 0: mcp.v1.tool_name:extendee -> google.protobuf.MethodOptions
 	1, // 1: mcp.v1.tool_annotations:extendee -> google.protobuf.MethodOptions
