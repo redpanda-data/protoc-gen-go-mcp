@@ -594,7 +594,8 @@ func MangleHeadIfTooLong(name string, maxLen int) string {
 }
 
 // ToolForMethod generates the MCP tool definition for a given RPC method
-// descriptor (input and output JSON schemas plus name and description).
+// descriptor (input and output JSON schemas, name, description and
+// annotations).
 func ToolForMethod(method protoreflect.MethodDescriptor, comment string) runtime.Tool {
 	toolName := ToolNameForMethod(method)
 	description := CleanComment(comment)
@@ -604,6 +605,7 @@ func ToolForMethod(method protoreflect.MethodDescriptor, comment string) runtime
 		Description:     description,
 		RawInputSchema:  marshalTopLevelSchema(method.Input(), SchemaOptions{}),
 		RawOutputSchema: marshalTopLevelSchema(method.Output(), SchemaOptions{}),
+		Annotations:     ToolAnnotationsForMethod(method),
 	}
 }
 

@@ -281,8 +281,30 @@ func toolLiteral(tool runtime.Tool) string {
 		return "json.RawMessage" + strings.TrimPrefix(fmt.Sprintf("%#v", []byte(schema)), "[]byte")
 	}
 
-	return fmt.Sprintf("runtime.Tool{Name:%q, Description:%q, RawInputSchema:%s, RawOutputSchema:%s}",
-		tool.Name, tool.Description, rawMessage(tool.RawInputSchema), rawMessage(tool.RawOutputSchema))
+	var annotations string
+	if a := tool.Annotations; a != nil {
+		annotations = ", Annotations:" + annotationsLiteral(a)
+	}
+
+	return fmt.Sprintf("runtime.Tool{Name:%q, Description:%q, RawInputSchema:%s, RawOutputSchema:%s%s}",
+		tool.Name, tool.Description, rawMessage(tool.RawInputSchema), rawMessage(tool.RawOutputSchema), annotations)
+}
+
+func annotationsLiteral(a *runtime.ToolAnnotations) string {
+	var fields []string
+	if a.Title != "" {
+		fields = append(fields, fmt.Sprintf("Title:%q", a.Title))
+	}
+	hint := func(name string, v *bool) {
+		if v != nil {
+			fields = append(fields, fmt.Sprintf("%s:runtime.Bool(%t)", name, *v))
+		}
+	}
+	hint("ReadOnlyHint", a.ReadOnlyHint)
+	hint("DestructiveHint", a.DestructiveHint)
+	hint("IdempotentHint", a.IdempotentHint)
+	hint("OpenWorldHint", a.OpenWorldHint)
+	return "&runtime.ToolAnnotations{" + strings.Join(fields, ", ") + "}"
 }
 
 type Tool struct {

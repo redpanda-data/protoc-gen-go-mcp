@@ -116,6 +116,7 @@ func RegisterService(s runtime.MCPServer, sd protoreflect.ServiceDescriptor, han
 			Description:     CleanComment(comment),
 			RawInputSchema:  marshalTopLevelSchema(method.Input(), schemaOpts),
 			RawOutputSchema: marshalTopLevelSchema(method.Output(), schemaOpts),
+			Annotations:     ToolAnnotationsForMethod(method),
 		}
 
 		// Apply name prefix and extra properties

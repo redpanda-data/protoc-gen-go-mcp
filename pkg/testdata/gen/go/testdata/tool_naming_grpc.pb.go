@@ -45,7 +45,7 @@ const (
 // ToolNamingService pins the three tool-naming behaviors in golden
 // output: a configured (mcp.v1.tool_name), a plain derived name, and a
 // derived name long enough to be hash-truncated with a provider-safe
-// leading character.
+// leading character. GetDashboard also pins (mcp.v1.tool_annotations).
 type ToolNamingServiceClient interface {
 	// Configured: emitted exactly as authored, no service prefix.
 	GetDashboard(ctx context.Context, in *ToolNamingRequest, opts ...grpc.CallOption) (*ToolNamingResponse, error)
@@ -101,7 +101,7 @@ func (c *toolNamingServiceClient) GetEquityResearchReportForInstitutionalAndReta
 // ToolNamingService pins the three tool-naming behaviors in golden
 // output: a configured (mcp.v1.tool_name), a plain derived name, and a
 // derived name long enough to be hash-truncated with a provider-safe
-// leading character.
+// leading character. GetDashboard also pins (mcp.v1.tool_annotations).
 type ToolNamingServiceServer interface {
 	// Configured: emitted exactly as authored, no service prefix.
 	GetDashboard(context.Context, *ToolNamingRequest) (*ToolNamingResponse, error)

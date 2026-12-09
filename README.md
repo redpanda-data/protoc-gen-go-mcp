@@ -178,6 +178,23 @@ rpc GetEquityResearchReport(GetEquityResearchReportRequest) returns (GetEquityRe
 
 The value must match `^[a-z_][a-z0-9_-]{0,63}$` — lowercase snake/kebab case within every provider's function-name rules; lowercase guarantees configured names pass untouched through consumers' de-mangling heuristics (they key on the UpperCamel `Service_` segment of derived names). Code generation fails on an invalid value and on duplicate tool names within a service (one service is one MCP server registration — different services may legitimately reuse a name). The dynamic registration path (`gen.RegisterService`) applies the same option; an invalid or colliding configured name there falls back to the derived name so a tool is never silently dropped.
 
+### Tool annotations
+
+To publish [MCP tool annotations](https://modelcontextprotocol.io/specification/2025-11-25/schema#toolannotations) (hints that clients can use, for example to skip the approval prompt for read-only tools), set the `(mcp.v1.tool_annotations)` method option:
+
+```proto
+import "mcp/v1/annotations.proto";
+
+rpc GetDashboard(GetDashboardRequest) returns (GetDashboardResponse) {
+  option (mcp.v1.tool_annotations) = {
+    read_only: true
+    open_world: false
+  };
+}
+```
+
+The fields are `title`, `read_only`, `destructive`, `idempotent` and `open_world`. They map to `title`, `readOnlyHint`, `destructiveHint`, `idempotentHint` and `openWorldHint`. A hint that you do not set is left out of the tool definition, so the client applies the MCP default. Both the generated code and `gen.RegisterService` apply the option.
+
 ## Migrating from mark3labs-only (pre-v0.2)
 
 Generated code no longer imports `mark3labs/mcp-go` directly. It programs against the `runtime.MCPServer` interface, and you pick the MCP library via an adapter package.

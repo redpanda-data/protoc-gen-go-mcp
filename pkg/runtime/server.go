@@ -34,6 +34,24 @@ type Tool struct {
 	Description     string
 	RawInputSchema  json.RawMessage
 	RawOutputSchema json.RawMessage
+	Annotations     *ToolAnnotations
+}
+
+// ToolAnnotations are hints about a tool's behavior, matching the MCP
+// ToolAnnotations object. A nil hint is unset, so the client applies the
+// MCP default (readOnly false, destructive true, idempotent false,
+// openWorld true).
+type ToolAnnotations struct {
+	Title           string
+	ReadOnlyHint    *bool
+	DestructiveHint *bool
+	IdempotentHint  *bool
+	OpenWorldHint   *bool
+}
+
+// Bool returns a pointer to b, for setting ToolAnnotations hints.
+func Bool(b bool) *bool {
+	return &b
 }
 
 // ToolHandler is the callback invoked when an MCP client calls a tool.
