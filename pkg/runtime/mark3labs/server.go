@@ -70,11 +70,12 @@ func (w *server) AddTool(tool runtime.Tool, handler runtime.ToolHandler) {
 		if result == nil {
 			return nil, nil
 		}
-		if result.IsError {
-			return mcp.NewToolResultError(result.Text), nil
-		}
 		mcpResult := mcp.NewToolResultText(result.Text)
-		mcpResult.StructuredContent = result.StructuredContent
+		if result.IsError {
+			mcpResult = mcp.NewToolResultError(result.Text)
+		} else {
+			mcpResult.StructuredContent = result.StructuredContent
+		}
 		for _, im := range result.Images {
 			mcpResult.Content = append(mcpResult.Content, mcp.NewImageContent(base64.StdEncoding.EncodeToString(im.Data), im.MIMEType))
 		}

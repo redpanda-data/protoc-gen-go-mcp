@@ -1,4 +1,4 @@
-load("@rules_go//go:def.bzl", "go_library")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
 
 go_library(
     name = "mark3labs",
@@ -10,4 +10,11 @@ go_library(
         "@com_github_mark3labs_mcp_go//mcp",
         "@com_github_mark3labs_mcp_go//server",
     ],
+)
+
+go_test(
+    name = "mark3labs_test",
+    srcs = ["server_test.go"],
+    embed = [":mark3labs"],
+    deps = ["//pkg/runtime"],
 )
