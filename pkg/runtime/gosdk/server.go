@@ -86,8 +86,12 @@ func (w *server) AddTool(tool runtime.Tool, handler runtime.ToolHandler) {
 		if result == nil {
 			return nil, nil
 		}
+		content := []mcp.Content{&mcp.TextContent{Text: result.Text}}
+		for _, im := range result.Images {
+			content = append(content, &mcp.ImageContent{MIMEType: im.MIMEType, Data: im.Data})
+		}
 		return &mcp.CallToolResult{
-			Content:           []mcp.Content{&mcp.TextContent{Text: result.Text}},
+			Content:           content,
 			StructuredContent: result.StructuredContent,
 			IsError:           result.IsError,
 		}, nil

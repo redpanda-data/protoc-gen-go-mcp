@@ -18,6 +18,7 @@ package mark3labs
 
 import (
 	"context"
+	"encoding/base64"
 	"encoding/json"
 
 	"github.com/mark3labs/mcp-go/mcp"
@@ -74,6 +75,9 @@ func (w *server) AddTool(tool runtime.Tool, handler runtime.ToolHandler) {
 		}
 		mcpResult := mcp.NewToolResultText(result.Text)
 		mcpResult.StructuredContent = result.StructuredContent
+		for _, im := range result.Images {
+			mcpResult.Content = append(mcpResult.Content, mcp.NewImageContent(base64.StdEncoding.EncodeToString(im.Data), im.MIMEType))
+		}
 		return mcpResult, nil
 	})
 }

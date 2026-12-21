@@ -67,6 +67,14 @@ type CallToolResult struct {
 	Text              string
 	StructuredContent any
 	IsError           bool
+	// Images are sent as image content blocks after Text.
+	Images []Image
+}
+
+// Image is one image content block of a tool result.
+type Image struct {
+	MIMEType string
+	Data     []byte
 }
 
 // NewToolResultText creates a successful text result.

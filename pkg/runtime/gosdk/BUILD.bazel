@@ -1,10 +1,20 @@
-load("@rules_go//go:def.bzl", "go_library")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
 
 go_library(
     name = "gosdk",
     srcs = ["server.go"],
     importpath = "github.com/redpanda-data/protoc-gen-go-mcp/pkg/runtime/gosdk",
     visibility = ["//visibility:public"],
+    deps = [
+        "//pkg/runtime",
+        "@com_github_modelcontextprotocol_go_sdk//mcp",
+    ],
+)
+
+go_test(
+    name = "gosdk_test",
+    srcs = ["server_test.go"],
+    embed = [":gosdk"],
     deps = [
         "//pkg/runtime",
         "@com_github_modelcontextprotocol_go_sdk//mcp",
