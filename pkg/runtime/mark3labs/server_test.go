@@ -40,13 +40,14 @@ func TestAddToolSendsImagesOnSuccessAndError(t *testing.T) {
 				Content []struct {
 					Type     string `json:"type"`
 					MIMEType string `json:"mimeType"`
+					Data     []byte `json:"data"`
 				} `json:"content"`
 			} `json:"result"`
 		}
 		if err := json.Unmarshal(out, &msg); err != nil {
 			t.Fatal(err)
 		}
-		if msg.Result.IsError != isError || len(msg.Result.Content) != 2 || msg.Result.Content[1].Type != "image" || msg.Result.Content[1].MIMEType != "image/png" {
+		if msg.Result.IsError != isError || len(msg.Result.Content) != 2 || msg.Result.Content[1].Type != "image" || msg.Result.Content[1].MIMEType != "image/png" || string(msg.Result.Content[1].Data) != "\x89PNG" {
 			t.Fatalf("isError=%v: want text then the image, got %s", isError, out)
 		}
 	}

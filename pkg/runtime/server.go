@@ -74,7 +74,8 @@ type CallToolResult struct {
 // Image is one image content block of a tool result.
 type Image struct {
 	MIMEType string
-	Data     []byte
+	// Data is the raw image, not base64; the adapters encode it.
+	Data []byte
 }
 
 // NewToolResultText creates a successful text result.

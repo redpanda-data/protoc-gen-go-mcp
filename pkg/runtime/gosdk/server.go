@@ -17,6 +17,7 @@
 package gosdk
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 
@@ -88,7 +89,7 @@ func (w *server) AddTool(tool runtime.Tool, handler runtime.ToolHandler) {
 		}
 		content := []mcp.Content{&mcp.TextContent{Text: result.Text}}
 		for _, im := range result.Images {
-			content = append(content, &mcp.ImageContent{MIMEType: im.MIMEType, Data: im.Data})
+			content = append(content, &mcp.ImageContent{MIMEType: im.MIMEType, Data: bytes.Clone(im.Data)})
 		}
 		return &mcp.CallToolResult{
 			Content:           content,
