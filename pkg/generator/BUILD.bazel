@@ -21,6 +21,7 @@ go_test(
         "compatibility_test.go",
         "edge_cases_test.go",
         "extra_properties_integration_test.go",
+        "files_e2e_test.go",
         "generator_test.go",
         "golden_test.go",
         "handler_e2e_test.go",
@@ -36,6 +37,7 @@ go_test(
     gotags = ["bazel"],
     deps = [
         "//pkg/gen",
+        "//pkg/mcpv1",
         "//pkg/runtime",
         "//pkg/runtime/gosdk",
         "//pkg/runtime/mark3labs",

@@ -122,12 +122,7 @@ func Register{{$key}}Handler(s runtime.MCPServer, srv {{$key}}Server, opts ...ru
       return runtime.HandleError(err)
     }
 
-    structured, err := runtime.EncodeMessage(resp)
-    if err != nil {
-      return nil, err
-    }
-
-    return runtime.NewToolResultJSON(structured), nil
+    return runtime.EncodeResult(resp)
   })
   }
   {{- end }}
@@ -196,11 +191,7 @@ func ForwardToConnect{{$key}}Client(s runtime.MCPServer, client Connect{{$key}}C
       return runtime.HandleError(err)
     }
 
-    structured, err := runtime.EncodeMessage(resp.Msg)
-    if err != nil {
-      return nil, err
-    }
-    return runtime.NewToolResultJSON(structured), nil
+    return runtime.EncodeResult(resp.Msg)
   })
   }
   {{- end }}
@@ -250,11 +241,7 @@ func ForwardTo{{$key}}Client(s runtime.MCPServer, client {{$key}}Client, opts ..
       return runtime.HandleError(err)
     }
 
-    structured, err := runtime.EncodeMessage(resp)
-    if err != nil {
-      return nil, err
-    }
-    return runtime.NewToolResultJSON(structured), nil
+    return runtime.EncodeResult(resp)
   })
   }
   {{- end }}

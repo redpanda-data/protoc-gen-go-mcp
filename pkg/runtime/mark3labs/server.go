@@ -18,11 +18,13 @@ package mark3labs
 
 import (
 	"context"
+	"encoding/base64"
 	"encoding/json"
 
 	"github.com/mark3labs/mcp-go/mcp"
 	mcpserver "github.com/mark3labs/mcp-go/server"
 	"github.com/redpanda-data/protoc-gen-go-mcp/pkg/runtime"
+	"github.com/redpanda-data/protoc-gen-go-mcp/pkg/runtime/internal/filetype"
 )
 
 type server struct {
@@ -69,11 +71,35 @@ func (w *server) AddTool(tool runtime.Tool, handler runtime.ToolHandler) {
 		if result == nil {
 			return nil, nil
 		}
-		if result.IsError {
-			return mcp.NewToolResultError(result.Text), nil
-		}
 		mcpResult := mcp.NewToolResultText(result.Text)
-		mcpResult.StructuredContent = result.StructuredContent
+		if result.IsError {
+			mcpResult = mcp.NewToolResultError(result.Text)
+		} else {
+			mcpResult.StructuredContent = result.StructuredContent
+		}
+		for _, file := range result.Files {
+			block, err := fileContent(file)
+			if err != nil {
+				return nil, err
+			}
+			mcpResult.Content = append(mcpResult.Content, block)
+		}
 		return mcpResult, nil
 	})
+}
+
+func fileContent(file runtime.File) (mcp.Content, error) {
+	kind, mimeType, err := filetype.Classify(file)
+	if err != nil {
+		return nil, err
+	}
+	data := base64.StdEncoding.EncodeToString(file.Data)
+	switch kind {
+	case filetype.Image:
+		return mcp.NewImageContent(data, mimeType), nil
+	case filetype.Audio:
+		return mcp.NewAudioContent(data, mimeType), nil
+	default:
+		return mcp.NewEmbeddedResource(mcp.BlobResourceContents{URI: file.URI, MIMEType: mimeType, Blob: data}), nil
+	}
 }

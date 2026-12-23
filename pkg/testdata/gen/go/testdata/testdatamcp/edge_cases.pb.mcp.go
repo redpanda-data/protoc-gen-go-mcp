@@ -83,12 +83,7 @@ func RegisterEdgeCaseServiceHandler(s runtime.MCPServer, srv EdgeCaseServiceServ
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp)
-			if err != nil {
-				return nil, err
-			}
-
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp)
 		})
 	}
 	DeepNestingTool := EdgeCaseService_DeepNestingTool
@@ -127,12 +122,7 @@ func RegisterEdgeCaseServiceHandler(s runtime.MCPServer, srv EdgeCaseServiceServ
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp)
-			if err != nil {
-				return nil, err
-			}
-
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp)
 		})
 	}
 	EnumFieldsTool := EdgeCaseService_EnumFieldsTool
@@ -171,12 +161,7 @@ func RegisterEdgeCaseServiceHandler(s runtime.MCPServer, srv EdgeCaseServiceServ
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp)
-			if err != nil {
-				return nil, err
-			}
-
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp)
 		})
 	}
 	MapVariantsTool := EdgeCaseService_MapVariantsTool
@@ -215,12 +200,7 @@ func RegisterEdgeCaseServiceHandler(s runtime.MCPServer, srv EdgeCaseServiceServ
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp)
-			if err != nil {
-				return nil, err
-			}
-
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp)
 		})
 	}
 	MultipleOneofsTool := EdgeCaseService_MultipleOneofsTool
@@ -259,12 +239,7 @@ func RegisterEdgeCaseServiceHandler(s runtime.MCPServer, srv EdgeCaseServiceServ
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp)
-			if err != nil {
-				return nil, err
-			}
-
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp)
 		})
 	}
 	NumericValidationTool := EdgeCaseService_NumericValidationTool
@@ -303,12 +278,7 @@ func RegisterEdgeCaseServiceHandler(s runtime.MCPServer, srv EdgeCaseServiceServ
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp)
-			if err != nil {
-				return nil, err
-			}
-
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp)
 		})
 	}
 	OneofRecursiveTool := EdgeCaseService_OneofRecursiveTool
@@ -347,12 +317,7 @@ func RegisterEdgeCaseServiceHandler(s runtime.MCPServer, srv EdgeCaseServiceServ
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp)
-			if err != nil {
-				return nil, err
-			}
-
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp)
 		})
 	}
 	RecursiveTreeTool := EdgeCaseService_RecursiveTreeTool
@@ -391,12 +356,7 @@ func RegisterEdgeCaseServiceHandler(s runtime.MCPServer, srv EdgeCaseServiceServ
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp)
-			if err != nil {
-				return nil, err
-			}
-
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp)
 		})
 	}
 	RepeatedMessagesTool := EdgeCaseService_RepeatedMessagesTool
@@ -435,12 +395,7 @@ func RegisterEdgeCaseServiceHandler(s runtime.MCPServer, srv EdgeCaseServiceServ
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp)
-			if err != nil {
-				return nil, err
-			}
-
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp)
 		})
 	}
 }
@@ -511,11 +466,7 @@ func ForwardToConnectEdgeCaseServiceClient(s runtime.MCPServer, client ConnectEd
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp.Msg)
-			if err != nil {
-				return nil, err
-			}
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp.Msg)
 		})
 	}
 	DeepNestingTool := EdgeCaseService_DeepNestingTool
@@ -552,11 +503,7 @@ func ForwardToConnectEdgeCaseServiceClient(s runtime.MCPServer, client ConnectEd
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp.Msg)
-			if err != nil {
-				return nil, err
-			}
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp.Msg)
 		})
 	}
 	EnumFieldsTool := EdgeCaseService_EnumFieldsTool
@@ -593,11 +540,7 @@ func ForwardToConnectEdgeCaseServiceClient(s runtime.MCPServer, client ConnectEd
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp.Msg)
-			if err != nil {
-				return nil, err
-			}
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp.Msg)
 		})
 	}
 	MapVariantsTool := EdgeCaseService_MapVariantsTool
@@ -634,11 +577,7 @@ func ForwardToConnectEdgeCaseServiceClient(s runtime.MCPServer, client ConnectEd
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp.Msg)
-			if err != nil {
-				return nil, err
-			}
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp.Msg)
 		})
 	}
 	MultipleOneofsTool := EdgeCaseService_MultipleOneofsTool
@@ -675,11 +614,7 @@ func ForwardToConnectEdgeCaseServiceClient(s runtime.MCPServer, client ConnectEd
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp.Msg)
-			if err != nil {
-				return nil, err
-			}
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp.Msg)
 		})
 	}
 	NumericValidationTool := EdgeCaseService_NumericValidationTool
@@ -716,11 +651,7 @@ func ForwardToConnectEdgeCaseServiceClient(s runtime.MCPServer, client ConnectEd
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp.Msg)
-			if err != nil {
-				return nil, err
-			}
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp.Msg)
 		})
 	}
 	OneofRecursiveTool := EdgeCaseService_OneofRecursiveTool
@@ -757,11 +688,7 @@ func ForwardToConnectEdgeCaseServiceClient(s runtime.MCPServer, client ConnectEd
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp.Msg)
-			if err != nil {
-				return nil, err
-			}
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp.Msg)
 		})
 	}
 	RecursiveTreeTool := EdgeCaseService_RecursiveTreeTool
@@ -798,11 +725,7 @@ func ForwardToConnectEdgeCaseServiceClient(s runtime.MCPServer, client ConnectEd
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp.Msg)
-			if err != nil {
-				return nil, err
-			}
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp.Msg)
 		})
 	}
 	RepeatedMessagesTool := EdgeCaseService_RepeatedMessagesTool
@@ -839,11 +762,7 @@ func ForwardToConnectEdgeCaseServiceClient(s runtime.MCPServer, client ConnectEd
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp.Msg)
-			if err != nil {
-				return nil, err
-			}
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp.Msg)
 		})
 	}
 }
@@ -888,11 +807,7 @@ func ForwardToEdgeCaseServiceClient(s runtime.MCPServer, client EdgeCaseServiceC
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp)
-			if err != nil {
-				return nil, err
-			}
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp)
 		})
 	}
 	DeepNestingTool := EdgeCaseService_DeepNestingTool
@@ -929,11 +844,7 @@ func ForwardToEdgeCaseServiceClient(s runtime.MCPServer, client EdgeCaseServiceC
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp)
-			if err != nil {
-				return nil, err
-			}
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp)
 		})
 	}
 	EnumFieldsTool := EdgeCaseService_EnumFieldsTool
@@ -970,11 +881,7 @@ func ForwardToEdgeCaseServiceClient(s runtime.MCPServer, client EdgeCaseServiceC
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp)
-			if err != nil {
-				return nil, err
-			}
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp)
 		})
 	}
 	MapVariantsTool := EdgeCaseService_MapVariantsTool
@@ -1011,11 +918,7 @@ func ForwardToEdgeCaseServiceClient(s runtime.MCPServer, client EdgeCaseServiceC
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp)
-			if err != nil {
-				return nil, err
-			}
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp)
 		})
 	}
 	MultipleOneofsTool := EdgeCaseService_MultipleOneofsTool
@@ -1052,11 +955,7 @@ func ForwardToEdgeCaseServiceClient(s runtime.MCPServer, client EdgeCaseServiceC
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp)
-			if err != nil {
-				return nil, err
-			}
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp)
 		})
 	}
 	NumericValidationTool := EdgeCaseService_NumericValidationTool
@@ -1093,11 +992,7 @@ func ForwardToEdgeCaseServiceClient(s runtime.MCPServer, client EdgeCaseServiceC
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp)
-			if err != nil {
-				return nil, err
-			}
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp)
 		})
 	}
 	OneofRecursiveTool := EdgeCaseService_OneofRecursiveTool
@@ -1134,11 +1029,7 @@ func ForwardToEdgeCaseServiceClient(s runtime.MCPServer, client EdgeCaseServiceC
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp)
-			if err != nil {
-				return nil, err
-			}
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp)
 		})
 	}
 	RecursiveTreeTool := EdgeCaseService_RecursiveTreeTool
@@ -1175,11 +1066,7 @@ func ForwardToEdgeCaseServiceClient(s runtime.MCPServer, client EdgeCaseServiceC
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp)
-			if err != nil {
-				return nil, err
-			}
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp)
 		})
 	}
 	RepeatedMessagesTool := EdgeCaseService_RepeatedMessagesTool
@@ -1216,11 +1103,7 @@ func ForwardToEdgeCaseServiceClient(s runtime.MCPServer, client EdgeCaseServiceC
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp)
-			if err != nil {
-				return nil, err
-			}
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp)
 		})
 	}
 }

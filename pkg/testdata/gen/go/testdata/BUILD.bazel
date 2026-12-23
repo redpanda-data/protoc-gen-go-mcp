@@ -6,6 +6,8 @@ go_library(
         "compatibility_test.pb.go",
         "edge_cases.pb.go",
         "edge_cases_grpc.pb.go",
+        "files.pb.go",
+        "files_grpc.pb.go",
         "test_service.pb.go",
         "test_service_grpc.pb.go",
         "tool_naming.pb.go",

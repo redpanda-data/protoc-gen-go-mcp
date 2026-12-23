@@ -115,7 +115,7 @@ func RegisterService(s runtime.MCPServer, sd protoreflect.ServiceDescriptor, han
 			Name:            toolName,
 			Description:     CleanComment(comment),
 			RawInputSchema:  marshalTopLevelSchema(method.Input(), schemaOpts),
-			RawOutputSchema: marshalTopLevelSchema(method.Output(), schemaOpts),
+			RawOutputSchema: marshalTopLevelSchema(method.Output(), SchemaOptions{OmitFiles: true}),
 			Annotations:     ToolAnnotationsForMethod(method),
 		}
 
@@ -172,12 +172,7 @@ func RegisterService(s runtime.MCPServer, sd protoreflect.ServiceDescriptor, han
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp)
-			if err != nil {
-				return nil, err
-			}
-
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp)
 		})
 	}
 }

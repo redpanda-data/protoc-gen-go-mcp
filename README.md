@@ -102,6 +102,41 @@ testdatamcp.RegisterTestServiceHandler(s, &srv)
 
 Each RPC method in your protobuf service becomes an MCP tool.
 
+### Returning files
+
+Use `mcp.v1.File` in a response and the generated tool attaches it to the result as a file. Its `data` stays out of the JSON and the output schema:
+
+```protobuf
+import "mcp/v1/file.proto";
+
+message ReadPageResponse {
+  string text = 1;
+  repeated mcp.v1.File pictures = 2;
+}
+```
+
+A `File` can be the response itself, a field, or in a list, map or nested message. One without `data` attaches nothing. A `File` inside a `google.protobuf.Any` or a proto2 extension field isn't attached and stays in the JSON as base64, as it does if you call `runtime.EncodeMessage` yourself.
+
+If you copy the `mcp/v1` protos into your repository, keep their `go_package` and don't compile Go code generated from them. The generated code imports `pkg/mcpv1`, and Go programs that register the same proto twice panic at startup.
+
+A tool you register yourself with `s.AddTool` attaches files to its result:
+
+```go
+return &runtime.CallToolResult{
+    Text:  "Page 1",
+    Files: []runtime.File{
+        {MIMEType: "image/png", Data: png}, // raw bytes, not base64
+        {MIMEType: "application/pdf", Data: pdf, URI: "file:///report.pdf"},
+    },
+}, nil
+```
+
+`image/*` and `audio/*` files are sent as MCP image and audio content. Any other type is sent as an embedded resource and needs a `URI`. An empty file, an invalid type or a missing `URI` fails the call.
+
+Not every client handles every type, so return only types yours can use.
+
+If you call a `runtime.ToolHandler` yourself, `gosdk.ToCallToolResult` converts its result to the go-sdk type.
+
 ### Runtime LLM Provider Selection
 
 You can choose LLM compatibility at runtime without regenerating code:

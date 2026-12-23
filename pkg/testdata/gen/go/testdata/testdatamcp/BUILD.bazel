@@ -10,6 +10,7 @@ go_library(
     name = "testdatamcp",
     srcs = [
         "edge_cases.pb.mcp.go",
+        "files.pb.mcp.go",
         "test_service.pb.mcp.go",
         "tool_naming.pb.mcp.go",
     ],

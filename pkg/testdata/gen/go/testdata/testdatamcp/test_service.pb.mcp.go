@@ -73,12 +73,7 @@ func RegisterTestServiceHandler(s runtime.MCPServer, srv TestServiceServer, opts
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp)
-			if err != nil {
-				return nil, err
-			}
-
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp)
 		})
 	}
 	GetItemTool := TestService_GetItemTool
@@ -117,12 +112,7 @@ func RegisterTestServiceHandler(s runtime.MCPServer, srv TestServiceServer, opts
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp)
-			if err != nil {
-				return nil, err
-			}
-
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp)
 		})
 	}
 	ProcessWellKnownTypesTool := TestService_ProcessWellKnownTypesTool
@@ -161,12 +151,7 @@ func RegisterTestServiceHandler(s runtime.MCPServer, srv TestServiceServer, opts
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp)
-			if err != nil {
-				return nil, err
-			}
-
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp)
 		})
 	}
 	TestValidationTool := TestService_TestValidationTool
@@ -205,12 +190,7 @@ func RegisterTestServiceHandler(s runtime.MCPServer, srv TestServiceServer, opts
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp)
-			if err != nil {
-				return nil, err
-			}
-
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp)
 		})
 	}
 }
@@ -271,11 +251,7 @@ func ForwardToConnectTestServiceClient(s runtime.MCPServer, client ConnectTestSe
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp.Msg)
-			if err != nil {
-				return nil, err
-			}
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp.Msg)
 		})
 	}
 	GetItemTool := TestService_GetItemTool
@@ -312,11 +288,7 @@ func ForwardToConnectTestServiceClient(s runtime.MCPServer, client ConnectTestSe
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp.Msg)
-			if err != nil {
-				return nil, err
-			}
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp.Msg)
 		})
 	}
 	ProcessWellKnownTypesTool := TestService_ProcessWellKnownTypesTool
@@ -353,11 +325,7 @@ func ForwardToConnectTestServiceClient(s runtime.MCPServer, client ConnectTestSe
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp.Msg)
-			if err != nil {
-				return nil, err
-			}
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp.Msg)
 		})
 	}
 	TestValidationTool := TestService_TestValidationTool
@@ -394,11 +362,7 @@ func ForwardToConnectTestServiceClient(s runtime.MCPServer, client ConnectTestSe
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp.Msg)
-			if err != nil {
-				return nil, err
-			}
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp.Msg)
 		})
 	}
 }
@@ -443,11 +407,7 @@ func ForwardToTestServiceClient(s runtime.MCPServer, client TestServiceClient, o
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp)
-			if err != nil {
-				return nil, err
-			}
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp)
 		})
 	}
 	GetItemTool := TestService_GetItemTool
@@ -484,11 +444,7 @@ func ForwardToTestServiceClient(s runtime.MCPServer, client TestServiceClient, o
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp)
-			if err != nil {
-				return nil, err
-			}
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp)
 		})
 	}
 	ProcessWellKnownTypesTool := TestService_ProcessWellKnownTypesTool
@@ -525,11 +481,7 @@ func ForwardToTestServiceClient(s runtime.MCPServer, client TestServiceClient, o
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp)
-			if err != nil {
-				return nil, err
-			}
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp)
 		})
 	}
 	TestValidationTool := TestService_TestValidationTool
@@ -566,11 +518,7 @@ func ForwardToTestServiceClient(s runtime.MCPServer, client TestServiceClient, o
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp)
-			if err != nil {
-				return nil, err
-			}
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp)
 		})
 	}
 }

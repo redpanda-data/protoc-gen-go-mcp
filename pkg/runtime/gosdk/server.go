@@ -17,11 +17,13 @@
 package gosdk
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/redpanda-data/protoc-gen-go-mcp/pkg/runtime"
+	"github.com/redpanda-data/protoc-gen-go-mcp/pkg/runtime/internal/filetype"
 )
 
 type server struct {
@@ -83,13 +85,44 @@ func (w *server) AddTool(tool runtime.Tool, handler runtime.ToolHandler) {
 		if err != nil {
 			return nil, err
 		}
-		if result == nil {
-			return nil, nil
-		}
-		return &mcp.CallToolResult{
-			Content:           []mcp.Content{&mcp.TextContent{Text: result.Text}},
-			StructuredContent: result.StructuredContent,
-			IsError:           result.IsError,
-		}, nil
+		return ToCallToolResult(result)
 	})
+}
+
+// ToCallToolResult converts result to its go-sdk form, for callers that run a
+// runtime.ToolHandler themselves. It fails on a file that can't be sent,
+// and returns nil for a nil result.
+func ToCallToolResult(result *runtime.CallToolResult) (*mcp.CallToolResult, error) {
+	if result == nil {
+		return nil, nil
+	}
+	content := []mcp.Content{&mcp.TextContent{Text: result.Text}}
+	for _, file := range result.Files {
+		block, err := fileContent(file)
+		if err != nil {
+			return nil, err
+		}
+		content = append(content, block)
+	}
+	return &mcp.CallToolResult{
+		Content:           content,
+		StructuredContent: result.StructuredContent,
+		IsError:           result.IsError,
+	}, nil
+}
+
+func fileContent(file runtime.File) (mcp.Content, error) {
+	kind, mimeType, err := filetype.Classify(file)
+	if err != nil {
+		return nil, err
+	}
+	data := bytes.Clone(file.Data)
+	switch kind {
+	case filetype.Image:
+		return &mcp.ImageContent{MIMEType: mimeType, Data: data}, nil
+	case filetype.Audio:
+		return &mcp.AudioContent{MIMEType: mimeType, Data: data}, nil
+	default:
+		return &mcp.EmbeddedResource{Resource: &mcp.ResourceContents{URI: file.URI, MIMEType: mimeType, Blob: data}}, nil
+	}
 }
