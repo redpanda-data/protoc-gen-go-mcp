@@ -102,6 +102,21 @@ testdatamcp.RegisterTestServiceHandler(s, &srv)
 
 Each RPC method in your protobuf service becomes an MCP tool.
 
+### Returning images
+
+A tool you register yourself with `s.AddTool` can attach images to its result:
+
+```go
+return &runtime.CallToolResult{
+    Text:  "Page 1",
+    Files: []runtime.File{{MIMEType: "image/png", Data: png}}, // raw bytes, not base64
+}, nil
+```
+
+Only `image/*` types are supported. A file of any other type fails the call.
+
+If you call a `runtime.ToolHandler` yourself, `gosdk.ToCallToolResult` converts its result to the go-sdk type.
+
 ### Runtime LLM Provider Selection
 
 You can choose LLM compatibility at runtime without regenerating code:

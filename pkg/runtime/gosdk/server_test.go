@@ -77,3 +77,9 @@ func TestAddToolRejectsUnsupportedFiles(t *testing.T) {
 		t.Fatalf("want an unsupported file type error, got %v", err)
 	}
 }
+
+func TestToCallToolResultNil(t *testing.T) {
+	if res, err := ToCallToolResult(nil); res != nil || err != nil {
+		t.Fatalf("want nil, nil, got %v, %v", res, err)
+	}
+}

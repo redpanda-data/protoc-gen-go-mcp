@@ -20,12 +20,11 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
-	"fmt"
-	"strings"
 
 	"github.com/mark3labs/mcp-go/mcp"
 	mcpserver "github.com/mark3labs/mcp-go/server"
 	"github.com/redpanda-data/protoc-gen-go-mcp/pkg/runtime"
+	"github.com/redpanda-data/protoc-gen-go-mcp/pkg/runtime/internal/filetype"
 )
 
 type server struct {
@@ -79,21 +78,12 @@ func (w *server) AddTool(tool runtime.Tool, handler runtime.ToolHandler) {
 			mcpResult.StructuredContent = result.StructuredContent
 		}
 		for _, file := range result.Files {
-			block, err := fileContent(file)
+			mimeType, err := filetype.Image(file.MIMEType)
 			if err != nil {
 				return nil, err
 			}
-			mcpResult.Content = append(mcpResult.Content, block)
+			mcpResult.Content = append(mcpResult.Content, mcp.NewImageContent(base64.StdEncoding.EncodeToString(file.Data), mimeType))
 		}
 		return mcpResult, nil
 	})
-}
-
-func fileContent(file runtime.File) (mcp.Content, error) {
-	switch {
-	case strings.HasPrefix(file.MIMEType, "image/"):
-		return mcp.NewImageContent(base64.StdEncoding.EncodeToString(file.Data), file.MIMEType), nil
-	default:
-		return nil, fmt.Errorf("tool result has an unsupported file type %q", file.MIMEType)
-	}
 }
