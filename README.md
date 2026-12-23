@@ -115,7 +115,9 @@ message ReadPageResponse {
 }
 ```
 
-A `File` can be anywhere in the response: a field, a list, a map or a nested message. One without `data` attaches nothing. A `File` inside a `google.protobuf.Any` isn't attached and stays in the JSON as base64, as it does if you call `runtime.EncodeMessage` yourself.
+A `File` can be the response itself, a field, or in a list, map or nested message. One without `data` attaches nothing. A `File` inside a `google.protobuf.Any` or a proto2 extension field isn't attached and stays in the JSON as base64, as it does if you call `runtime.EncodeMessage` yourself.
+
+If you copy the `mcp/v1` protos into your repository, keep their `go_package` and don't compile Go code generated from them. The generated code imports `pkg/mcpv1`, and Go programs that register the same proto twice panic at startup.
 
 A tool you register yourself with `s.AddTool` attaches files to its result:
 

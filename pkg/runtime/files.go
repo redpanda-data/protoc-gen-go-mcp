@@ -54,11 +54,16 @@ func EncodeResult(msg proto.Message) (*CallToolResult, error) {
 	return result, nil
 }
 
-// IsFile reports whether md is mcp.v1.File. It matches by name and field types,
-// so it also holds for dynamic messages.
+// IsFile reports whether md is mcp.v1.File. It matches by name and shape, so it
+// holds for dynamic messages and not for another message of that name.
 func IsFile(md protoreflect.MessageDescriptor) bool {
 	if md == nil || md.FullName() != fileMessage {
 		return false
+	}
+	for i := range md.Fields().Len() {
+		if fd := md.Fields().Get(i); fd.Message() != nil || fd.Cardinality() == protoreflect.Required {
+			return false
+		}
 	}
 	has := func(name protoreflect.Name, kind protoreflect.Kind) bool {
 		fd := md.Fields().ByName(name)

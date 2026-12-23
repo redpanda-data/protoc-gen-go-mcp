@@ -70,19 +70,48 @@ func TestEncodeResult_FileInOneof(t *testing.T) {
 }
 
 func TestEncodeResult_FileOfAnotherShape(t *testing.T) {
-	g := NewWithT(t)
-	m := dynamicMessage(t, `
-		name: "other.proto" package: "mcp.v1" syntax: "proto3"
-		message_type {
-			name: "File"
-			field { name: "data" number: 1 type: TYPE_STRING label: LABEL_OPTIONAL }
-		}`)
-	m.Set(m.Descriptor().Fields().ByName("data"), protoreflect.ValueOfString("x"))
+	const labels = `
+		field { name: "mime_type" number: 1 type: TYPE_STRING label: LABEL_OPTIONAL }
+		field { name: "uri" number: 3 type: TYPE_STRING label: LABEL_OPTIONAL }`
+	for name, tc := range map[string]struct {
+		fields string
+		data   protoreflect.Value
+		want   string
+	}{
+		"text data": {
+			fields: labels + `field { name: "data" number: 2 type: TYPE_STRING label: LABEL_OPTIONAL }`,
+			data:   protoreflect.ValueOfString("x"),
+			want:   `{"data":"x"}`,
+		},
+		"no uri": {
+			fields: `field { name: "data" number: 2 type: TYPE_BYTES label: LABEL_OPTIONAL }`,
+			data:   protoreflect.ValueOfBytes([]byte("png")),
+			want:   `{"data":"cG5n"}`,
+		},
+		"required data": {
+			fields: labels + `field { name: "data" number: 2 type: TYPE_BYTES label: LABEL_REQUIRED }`,
+			data:   protoreflect.ValueOfBytes([]byte("png")),
+			want:   `{"data":"cG5n"}`,
+		},
+		"nested file": {
+			fields: labels + `
+				field { name: "data" number: 2 type: TYPE_BYTES label: LABEL_OPTIONAL }
+				field { name: "inner" number: 4 type: TYPE_MESSAGE type_name: ".mcp.v1.File" label: LABEL_OPTIONAL }`,
+			data: protoreflect.ValueOfBytes([]byte("png")),
+			want: `{"data":"cG5n"}`,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			g := NewWithT(t)
+			m := dynamicMessage(t, `name: "other.proto" package: "mcp.v1" syntax: "proto2" message_type { name: "File" `+tc.fields+` }`)
+			m.Set(m.Descriptor().Fields().ByName("data"), tc.data)
 
-	res, err := EncodeResult(m)
-	g.Expect(err).NotTo(HaveOccurred())
-	g.Expect(res.Text).To(MatchJSON(`{"data":"x"}`))
-	g.Expect(res.Files).To(BeEmpty())
+			res, err := EncodeResult(m)
+			g.Expect(err).NotTo(HaveOccurred())
+			g.Expect(res.Text).To(MatchJSON(tc.want))
+			g.Expect(res.Files).To(BeEmpty())
+		})
+	}
 }
 
 func TestEncodeResult_FilesBeyondMaxDepth(t *testing.T) {
