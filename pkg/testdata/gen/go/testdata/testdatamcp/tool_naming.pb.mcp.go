@@ -71,12 +71,7 @@ func RegisterToolNamingServiceHandler(s runtime.MCPServer, srv ToolNamingService
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp)
-			if err != nil {
-				return nil, err
-			}
-
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp)
 		})
 	}
 	GetEquityResearchReportForInstitutionalAndRetailClientsTool := ToolNamingService_GetEquityResearchReportForInstitutionalAndRetailClientsTool
@@ -115,12 +110,7 @@ func RegisterToolNamingServiceHandler(s runtime.MCPServer, srv ToolNamingService
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp)
-			if err != nil {
-				return nil, err
-			}
-
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp)
 		})
 	}
 	GetWidgetTool := ToolNamingService_GetWidgetTool
@@ -159,12 +149,7 @@ func RegisterToolNamingServiceHandler(s runtime.MCPServer, srv ToolNamingService
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp)
-			if err != nil {
-				return nil, err
-			}
-
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp)
 		})
 	}
 }
@@ -223,11 +208,7 @@ func ForwardToConnectToolNamingServiceClient(s runtime.MCPServer, client Connect
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp.Msg)
-			if err != nil {
-				return nil, err
-			}
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp.Msg)
 		})
 	}
 	GetEquityResearchReportForInstitutionalAndRetailClientsTool := ToolNamingService_GetEquityResearchReportForInstitutionalAndRetailClientsTool
@@ -264,11 +245,7 @@ func ForwardToConnectToolNamingServiceClient(s runtime.MCPServer, client Connect
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp.Msg)
-			if err != nil {
-				return nil, err
-			}
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp.Msg)
 		})
 	}
 	GetWidgetTool := ToolNamingService_GetWidgetTool
@@ -305,11 +282,7 @@ func ForwardToConnectToolNamingServiceClient(s runtime.MCPServer, client Connect
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp.Msg)
-			if err != nil {
-				return nil, err
-			}
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp.Msg)
 		})
 	}
 }
@@ -354,11 +327,7 @@ func ForwardToToolNamingServiceClient(s runtime.MCPServer, client ToolNamingServ
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp)
-			if err != nil {
-				return nil, err
-			}
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp)
 		})
 	}
 	GetEquityResearchReportForInstitutionalAndRetailClientsTool := ToolNamingService_GetEquityResearchReportForInstitutionalAndRetailClientsTool
@@ -395,11 +364,7 @@ func ForwardToToolNamingServiceClient(s runtime.MCPServer, client ToolNamingServ
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp)
-			if err != nil {
-				return nil, err
-			}
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp)
 		})
 	}
 	GetWidgetTool := ToolNamingService_GetWidgetTool
@@ -436,11 +401,7 @@ func ForwardToToolNamingServiceClient(s runtime.MCPServer, client ToolNamingServ
 				return runtime.HandleError(err)
 			}
 
-			structured, err := runtime.EncodeMessage(resp)
-			if err != nil {
-				return nil, err
-			}
-			return runtime.NewToolResultJSON(structured), nil
+			return runtime.EncodeResult(resp)
 		})
 	}
 }

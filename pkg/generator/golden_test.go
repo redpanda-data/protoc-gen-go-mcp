@@ -43,6 +43,7 @@ var goldenProtoFiles = []string{
 	// (mcp.v1.tool_name) emitted verbatim, derived names unchanged,
 	// and >64-char names hash-truncated with a letter-leading prefix.
 	"testdata/tool_naming.proto",
+	"testdata/files.proto",
 }
 
 // TestGoldenGeneration re-runs the code generator in-process and compares

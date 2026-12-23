@@ -290,6 +290,13 @@ func EncodeMessage(msg proto.Message) (json.RawMessage, error) {
 func encodeMessage(m protoreflect.Message, obj map[string]any, seen map[protoreflect.FullName]int) error {
 	md := m.Descriptor()
 
+	// protojson emits a file field that withoutFiles cleared as "".
+	for i := 0; i < md.Fields().Len(); i++ {
+		if fd := md.Fields().Get(i); FileOption(fd) != nil {
+			delete(obj, string(fd.Name()))
+		}
+	}
+
 	// 1) Recurse into message-typed fields, applying depth stringification and
 	//    nested oneof rewrapping. protojson emits the set oneof member as a flat
 	//    key, so it is handled here like any other message field.

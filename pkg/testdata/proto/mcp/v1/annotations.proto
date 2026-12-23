@@ -45,6 +45,32 @@ extend google.protobuf.MethodOptions {
   ToolAnnotations tool_annotations = 58801;
 }
 
+extend google.protobuf.FieldOptions {
+  // file marks a bytes field of a response as a file: it is attached to the
+  // tool result as an image, audio or embedded resource, and left out of the
+  // JSON and the output schema. The message holding the field may be repeated,
+  // which attaches one file per element, in order:
+  //
+  //   message Picture {
+  //     string mime_type = 1;
+  //     bytes data = 2 [(mcp.v1.file) = { mime_type_field: "mime_type" }];
+  //   }
+  //
+  // An empty field attaches nothing. The option has no effect in a request.
+  FileField file = 58802;
+}
+
+// FileField names the sibling fields that describe a file. Both are string
+// fields of the same message and stay in the JSON.
+message FileField {
+  // mime_type_field holds the file's type, such as "image/png". Required.
+  string mime_type_field = 1;
+
+  // uri_field holds the file's URI. MCP requires one unless the file is an
+  // image or audio.
+  string uri_field = 2;
+}
+
 // ToolAnnotations mirrors the MCP ToolAnnotations object. An unset hint
 // is left out of the tool definition, so the client applies the MCP
 // default noted on each field.

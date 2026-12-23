@@ -104,7 +104,23 @@ Each RPC method in your protobuf service becomes an MCP tool.
 
 ### Returning files
 
-A tool you register yourself with `s.AddTool` can attach files to its result:
+Mark a `bytes` field of a response with `(mcp.v1.file)` and the generated tool attaches it to the result as a file. The bytes stay out of the JSON and the output schema. To return several files, repeat the message that holds the field:
+
+```protobuf
+message ReadPageResponse {
+  string text = 1;
+  repeated Picture pictures = 2;
+}
+
+message Picture {
+  string mime_type = 1;
+  bytes data = 2 [(mcp.v1.file) = {mime_type_field: "mime_type"}];
+}
+```
+
+`uri_field` names the field that holds a file's URI. An empty field attaches nothing.
+
+A tool you register yourself with `s.AddTool` attaches files to its result:
 
 ```go
 return &runtime.CallToolResult{

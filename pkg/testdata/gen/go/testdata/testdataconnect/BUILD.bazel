@@ -4,6 +4,7 @@ go_library(
     name = "testdataconnect",
     srcs = [
         "edge_cases.connect.go",
+        "files.connect.go",
         "test_service.connect.go",
         "tool_naming.connect.go",
     ],

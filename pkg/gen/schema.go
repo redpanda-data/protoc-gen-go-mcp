@@ -39,6 +39,9 @@ type SchemaOptions struct {
 	// (though it's not strictly enforced), so the default keeps total depth
 	// manageable while still giving LLMs useful field-level detail.
 	MaxRecursionDepth int
+	// OmitFiles leaves out the (mcp.v1.file) fields, which a tool result
+	// carries as attached files and not in its JSON.
+	OmitFiles bool
 }
 
 // DiscriminatorKey is the property name of the oneof discriminator emitted in
@@ -90,6 +93,9 @@ func messageSchema(md protoreflect.MessageDescriptor, opts SchemaOptions, seen m
 
 	for i := 0; i < md.Fields().Len(); i++ {
 		nestedFd := md.Fields().Get(i)
+		if opts.OmitFiles && runtime.FileOption(nestedFd) != nil {
+			continue
+		}
 		name := string(nestedFd.Name())
 
 		if oneof := nestedFd.ContainingOneof(); oneof != nil && !oneof.IsSynthetic() {
@@ -604,7 +610,7 @@ func ToolForMethod(method protoreflect.MethodDescriptor, comment string) runtime
 		Name:            toolName,
 		Description:     description,
 		RawInputSchema:  marshalTopLevelSchema(method.Input(), SchemaOptions{}),
-		RawOutputSchema: marshalTopLevelSchema(method.Output(), SchemaOptions{}),
+		RawOutputSchema: marshalTopLevelSchema(method.Output(), SchemaOptions{OmitFiles: true}),
 		Annotations:     ToolAnnotationsForMethod(method),
 	}
 }

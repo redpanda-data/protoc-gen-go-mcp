@@ -5,12 +5,14 @@ go_library(
     srcs = [
         "error.go",
         "extra_properties.go",
+        "files.go",
         "server.go",
         "transform.go",
     ],
     importpath = "github.com/redpanda-data/protoc-gen-go-mcp/pkg/runtime",
     visibility = ["//visibility:public"],
     deps = [
+        "//pkg/mcpv1",
         "@com_connectrpc_connect//:connect",
         "@com_github_redpanda_data_common_go_api//errors",
         "@org_golang_google_genproto_googleapis_rpc//status",
