@@ -20,6 +20,8 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"fmt"
+	"strings"
 
 	"github.com/mark3labs/mcp-go/mcp"
 	mcpserver "github.com/mark3labs/mcp-go/server"
@@ -76,9 +78,22 @@ func (w *server) AddTool(tool runtime.Tool, handler runtime.ToolHandler) {
 		} else {
 			mcpResult.StructuredContent = result.StructuredContent
 		}
-		for _, im := range result.Images {
-			mcpResult.Content = append(mcpResult.Content, mcp.NewImageContent(base64.StdEncoding.EncodeToString(im.Data), im.MIMEType))
+		for _, file := range result.Files {
+			block, err := fileContent(file)
+			if err != nil {
+				return nil, err
+			}
+			mcpResult.Content = append(mcpResult.Content, block)
 		}
 		return mcpResult, nil
 	})
+}
+
+func fileContent(file runtime.File) (mcp.Content, error) {
+	switch {
+	case strings.HasPrefix(file.MIMEType, "image/"):
+		return mcp.NewImageContent(base64.StdEncoding.EncodeToString(file.Data), file.MIMEType), nil
+	default:
+		return nil, fmt.Errorf("tool result has an unsupported file type %q", file.MIMEType)
+	}
 }

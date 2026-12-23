@@ -20,6 +20,8 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
+	"strings"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/redpanda-data/protoc-gen-go-mcp/pkg/runtime"
@@ -87,14 +89,33 @@ func (w *server) AddTool(tool runtime.Tool, handler runtime.ToolHandler) {
 		if result == nil {
 			return nil, nil
 		}
-		content := []mcp.Content{&mcp.TextContent{Text: result.Text}}
-		for _, im := range result.Images {
-			content = append(content, &mcp.ImageContent{MIMEType: im.MIMEType, Data: bytes.Clone(im.Data)})
-		}
-		return &mcp.CallToolResult{
-			Content:           content,
-			StructuredContent: result.StructuredContent,
-			IsError:           result.IsError,
-		}, nil
+		return ToCallToolResult(result)
 	})
+}
+
+// ToCallToolResult converts result to its go-sdk form, for callers that run a
+// runtime.ToolHandler themselves. It fails on a file of an unsupported type.
+func ToCallToolResult(result *runtime.CallToolResult) (*mcp.CallToolResult, error) {
+	content := []mcp.Content{&mcp.TextContent{Text: result.Text}}
+	for _, file := range result.Files {
+		block, err := fileContent(file)
+		if err != nil {
+			return nil, err
+		}
+		content = append(content, block)
+	}
+	return &mcp.CallToolResult{
+		Content:           content,
+		StructuredContent: result.StructuredContent,
+		IsError:           result.IsError,
+	}, nil
+}
+
+func fileContent(file runtime.File) (mcp.Content, error) {
+	switch {
+	case strings.HasPrefix(file.MIMEType, "image/"):
+		return &mcp.ImageContent{MIMEType: file.MIMEType, Data: bytes.Clone(file.Data)}, nil
+	default:
+		return nil, fmt.Errorf("tool result has an unsupported file type %q", file.MIMEType)
+	}
 }

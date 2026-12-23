@@ -17,6 +17,7 @@ package mark3labs
 import (
 	"context"
 	"encoding/json"
+	"strings"
 	"testing"
 
 	"github.com/redpanda-data/protoc-gen-go-mcp/pkg/runtime"
@@ -27,7 +28,7 @@ func TestAddToolSendsImagesOnSuccessAndError(t *testing.T) {
 		raw, s := NewServer("test", "0")
 		s.AddTool(runtime.Tool{Name: "page", RawInputSchema: []byte(`{"type":"object"}`)},
 			func(context.Context, *runtime.CallToolRequest) (*runtime.CallToolResult, error) {
-				return &runtime.CallToolResult{Text: "page 1", IsError: isError, Images: []runtime.Image{{MIMEType: "image/png", Data: []byte("\x89PNG")}}}, nil
+				return &runtime.CallToolResult{Text: "page 1", IsError: isError, Files: []runtime.File{{MIMEType: "image/png", Data: []byte("\x89PNG")}}}, nil
 			})
 		reply := raw.HandleMessage(context.Background(), json.RawMessage(`{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"page","arguments":{}}}`))
 		out, err := json.Marshal(reply)
@@ -50,5 +51,29 @@ func TestAddToolSendsImagesOnSuccessAndError(t *testing.T) {
 		if msg.Result.IsError != isError || len(msg.Result.Content) != 2 || msg.Result.Content[1].Type != "image" || msg.Result.Content[1].MIMEType != "image/png" || string(msg.Result.Content[1].Data) != "\x89PNG" {
 			t.Fatalf("isError=%v: want text then the image, got %s", isError, out)
 		}
+	}
+}
+
+func TestAddToolRejectsUnsupportedFiles(t *testing.T) {
+	raw, s := NewServer("test", "0")
+	s.AddTool(runtime.Tool{Name: "report", RawInputSchema: []byte(`{"type":"object"}`)},
+		func(context.Context, *runtime.CallToolRequest) (*runtime.CallToolResult, error) {
+			return &runtime.CallToolResult{Text: "report", Files: []runtime.File{{MIMEType: "application/pdf", Data: []byte("%PDF")}}}, nil
+		})
+	reply := raw.HandleMessage(context.Background(), json.RawMessage(`{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"report","arguments":{}}}`))
+	out, err := json.Marshal(reply)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var msg struct {
+		Error struct {
+			Message string `json:"message"`
+		} `json:"error"`
+	}
+	if err := json.Unmarshal(out, &msg); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(msg.Error.Message, `unsupported file type "application/pdf"`) {
+		t.Fatalf("want an unsupported file type error, got %s", out)
 	}
 }

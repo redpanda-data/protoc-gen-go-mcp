@@ -67,14 +67,15 @@ type CallToolResult struct {
 	Text              string
 	StructuredContent any
 	IsError           bool
-	// Images are sent as image content blocks after Text.
-	Images []Image
+	// Files are sent as content blocks after Text. The adapters support image/*
+	// types; a file of any other type fails the call.
+	Files []File
 }
 
-// Image is one image content block of a tool result.
-type Image struct {
+// File is one file attached to a tool result.
+type File struct {
 	MIMEType string
-	// Data is the raw image, not base64; the adapters encode it.
+	// Data is the raw file, not base64; the adapters encode it.
 	Data []byte
 }
 

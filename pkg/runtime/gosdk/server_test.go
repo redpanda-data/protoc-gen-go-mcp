@@ -16,6 +16,7 @@ package gosdk
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -27,7 +28,7 @@ func TestAddToolSendsImages(t *testing.T) {
 	raw, s := NewServer("test", "0")
 	s.AddTool(runtime.Tool{Name: "page", RawInputSchema: []byte(`{"type":"object"}`)},
 		func(context.Context, *runtime.CallToolRequest) (*runtime.CallToolResult, error) {
-			return &runtime.CallToolResult{Text: "page 1", Images: []runtime.Image{{MIMEType: "image/png", Data: []byte("\x89PNG")}}}, nil
+			return &runtime.CallToolResult{Text: "page 1", Files: []runtime.File{{MIMEType: "image/png", Data: []byte("\x89PNG")}}}, nil
 		})
 
 	serverTransport, clientTransport := mcp.NewInMemoryTransports()
@@ -50,5 +51,29 @@ func TestAddToolSendsImages(t *testing.T) {
 	img, ok := res.Content[1].(*mcp.ImageContent)
 	if !ok || img.MIMEType != "image/png" || string(img.Data) != "\x89PNG" {
 		t.Fatalf("second block is not the image: %#v", res.Content[1])
+	}
+}
+
+func TestAddToolRejectsUnsupportedFiles(t *testing.T) {
+	ctx := context.Background()
+	raw, s := NewServer("test", "0")
+	s.AddTool(runtime.Tool{Name: "report", RawInputSchema: []byte(`{"type":"object"}`)},
+		func(context.Context, *runtime.CallToolRequest) (*runtime.CallToolResult, error) {
+			return &runtime.CallToolResult{Text: "report", Files: []runtime.File{{MIMEType: "application/pdf", Data: []byte("%PDF")}}}, nil
+		})
+
+	serverTransport, clientTransport := mcp.NewInMemoryTransports()
+	if _, err := raw.Connect(ctx, serverTransport, nil); err != nil {
+		t.Fatal(err)
+	}
+	session, err := mcp.NewClient(&mcp.Implementation{Name: "client", Version: "0"}, nil).Connect(ctx, clientTransport, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer session.Close()
+
+	_, err = session.CallTool(ctx, &mcp.CallToolParams{Name: "report", Arguments: map[string]any{}})
+	if err == nil || !strings.Contains(err.Error(), `unsupported file type "application/pdf"`) {
+		t.Fatalf("want an unsupported file type error, got %v", err)
 	}
 }
