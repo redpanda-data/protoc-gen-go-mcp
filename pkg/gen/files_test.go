@@ -1,4 +1,4 @@
-// Copyright 2025 Redpanda Data, Inc.
+// Copyright 2026 Redpanda Data, Inc.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -23,6 +23,39 @@ import (
 
 	mcpv1 "github.com/redpanda-data/protoc-gen-go-mcp/pkg/mcpv1"
 )
+
+func TestValidateFileExtensions(t *testing.T) {
+	byt, one := descriptorpb.FieldDescriptorProto_TYPE_BYTES, descriptorpb.FieldDescriptorProto_LABEL_OPTIONAL
+	for name, tc := range map[string]struct {
+		nested, marked bool
+	}{
+		"top level":     {marked: true},
+		"nested":        {marked: true, nested: true},
+		"without files": {},
+	} {
+		t.Run(name, func(t *testing.T) {
+			ext := &descriptorpb.FieldDescriptorProto{Name: proto.String("data"), Number: proto.Int32(100), Type: &byt, Label: &one, Extendee: proto.String(".M")}
+			if tc.marked {
+				ext.Options = &descriptorpb.FieldOptions{}
+				proto.SetExtension(ext.Options, mcpv1.E_File, &mcpv1.FileField{MimeTypeField: "mime_type"})
+			}
+			msg := &descriptorpb.DescriptorProto{Name: proto.String("M"), ExtensionRange: []*descriptorpb.DescriptorProto_ExtensionRange{{Start: proto.Int32(100), End: proto.Int32(101)}}}
+			file := &descriptorpb.FileDescriptorProto{Name: proto.String("m.proto"), Syntax: proto.String("proto2"), MessageType: []*descriptorpb.DescriptorProto{msg}}
+			if tc.nested {
+				msg.NestedType = []*descriptorpb.DescriptorProto{{Name: proto.String("N"), Extension: []*descriptorpb.FieldDescriptorProto{ext}}}
+			} else {
+				file.Extension = []*descriptorpb.FieldDescriptorProto{ext}
+			}
+			fd, err := protodesc.NewFile(file, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := ValidateFileExtensions(fd); (err != nil) != tc.marked {
+				t.Fatalf("err = %v, want an error = %v", err, tc.marked)
+			}
+		})
+	}
+}
 
 func TestValidateFileFields(t *testing.T) {
 	str, byt := descriptorpb.FieldDescriptorProto_TYPE_STRING, descriptorpb.FieldDescriptorProto_TYPE_BYTES

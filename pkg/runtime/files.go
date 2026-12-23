@@ -1,4 +1,4 @@
-// Copyright 2025 Redpanda Data, Inc.
+// Copyright 2026 Redpanda Data, Inc.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -15,6 +15,7 @@
 package runtime
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 
@@ -27,12 +28,20 @@ import (
 // EncodeResult builds the tool result of a response: its JSON as EncodeMessage
 // writes it, and its (mcp.v1.file) fields as attached files. msg is not changed.
 func EncodeResult(msg proto.Message) (*CallToolResult, error) {
-	var files []File
-	collectFiles(msg.ProtoReflect(), &files)
-	if len(files) > 0 {
-		msg = withoutFiles(msg.ProtoReflect()).Interface()
+	m := msg.ProtoReflect()
+	if !reachesFile(m.Descriptor(), map[protoreflect.FullName]bool{}) {
+		structured, err := EncodeMessage(msg)
+		if err != nil {
+			return nil, err
+		}
+		return NewToolResultJSON(structured), nil
 	}
-	structured, err := EncodeMessage(msg)
+	var files []File
+	collectFiles(m, &files)
+	if len(files) > 0 {
+		msg = withoutFiles(m).Interface()
+	}
+	structured, err := encodeJSON(msg, true)
 	if err != nil {
 		return nil, err
 	}
@@ -41,8 +50,44 @@ func EncodeResult(msg proto.Message) (*CallToolResult, error) {
 	return result, nil
 }
 
-// FileOption returns the (mcp.v1.file) option of a field, or nil.
-func FileOption(fd protoreflect.FieldDescriptor) *mcpv1.FileField {
+// FileOption returns the (mcp.v1.file) option of a field, or nil if it has none.
+// It returns an error, and no option, for a field that can't be a file.
+func FileOption(fd protoreflect.FieldDescriptor) (*mcpv1.FileField, error) {
+	opt := rawFileOption(fd)
+	if opt == nil {
+		return nil, nil
+	}
+	if fd.IsExtension() {
+		return nil, fmt.Errorf("%s must not be an extension field", fd.FullName())
+	}
+	if fd.Kind() != protoreflect.BytesKind || fd.IsList() {
+		return nil, fmt.Errorf("%s must be a single bytes field; for several files, repeat the message that holds it", fd.FullName())
+	}
+	if oneof := fd.ContainingOneof(); oneof != nil && !oneof.IsSynthetic() {
+		return nil, fmt.Errorf("%s must not be in a oneof", fd.FullName())
+	}
+	if opt.GetMimeTypeField() == "" {
+		return nil, fmt.Errorf("%s: mime_type_field is required", fd.FullName())
+	}
+	for _, name := range []string{opt.GetMimeTypeField(), opt.GetUriField()} {
+		if name == "" {
+			continue
+		}
+		sibling := fd.ContainingMessage().Fields().ByName(protoreflect.Name(name))
+		if sibling == nil || sibling.Kind() != protoreflect.StringKind || sibling.IsList() {
+			return nil, fmt.Errorf("%s: %q is not a string field of %s", fd.FullName(), name, fd.ContainingMessage().FullName())
+		}
+	}
+	return opt, nil
+}
+
+// IsFile reports whether a field has a usable (mcp.v1.file) option.
+func IsFile(fd protoreflect.FieldDescriptor) bool {
+	opt, err := FileOption(fd)
+	return err == nil && opt != nil
+}
+
+func rawFileOption(fd protoreflect.FieldDescriptor) *mcpv1.FileField {
 	opts := fd.Options()
 	if opts == nil {
 		return nil
@@ -73,8 +118,27 @@ func FileOption(fd protoreflect.FieldDescriptor) *mcpv1.FileField {
 	return f
 }
 
+// reachesFile reports whether md or a message it contains has a file field.
+func reachesFile(md protoreflect.MessageDescriptor, seen map[protoreflect.FullName]bool) bool {
+	if md == nil || seen[md.FullName()] {
+		return false
+	}
+	seen[md.FullName()] = true
+	for i := range md.Fields().Len() {
+		fd := md.Fields().Get(i)
+		next := fd.Message()
+		if fd.IsMap() {
+			next = fd.MapValue().Message()
+		}
+		if IsFile(fd) || reachesFile(next, seen) {
+			return true
+		}
+	}
+	return false
+}
+
 // collectFiles appends the files of m in field order, then list order, then
-// map key order.
+// the order of the map keys as strings.
 func collectFiles(m protoreflect.Message, files *[]File) {
 	fields := m.Descriptor().Fields()
 	for i := range fields.Len() {
@@ -82,12 +146,14 @@ func collectFiles(m protoreflect.Message, files *[]File) {
 		if !m.Has(fd) {
 			continue
 		}
-		if opt := FileOption(fd); opt != nil {
-			*files = append(*files, File{
-				MIMEType: siblingString(m, opt.GetMimeTypeField()),
-				Data:     m.Get(fd).Bytes(),
-				URI:      siblingString(m, opt.GetUriField()),
-			})
+		if opt, err := FileOption(fd); err == nil && opt != nil {
+			if data := m.Get(fd).Bytes(); len(data) > 0 {
+				*files = append(*files, File{
+					MIMEType: siblingString(m, opt.GetMimeTypeField()),
+					Data:     data,
+					URI:      siblingString(m, opt.GetUriField()),
+				})
+			}
 			continue
 		}
 		switch {
@@ -119,19 +185,23 @@ func collectFiles(m protoreflect.Message, files *[]File) {
 
 func siblingString(m protoreflect.Message, name string) string {
 	fd := m.Descriptor().Fields().ByName(protoreflect.Name(name))
-	if fd == nil || fd.Kind() != protoreflect.StringKind || fd.IsList() {
+	if fd == nil {
 		return ""
 	}
 	return m.Get(fd).String()
 }
 
-// withoutFiles copies m without its file fields, sharing the other values, so
-// the files are never base64-encoded into the JSON.
+// withoutFiles copies m with its file fields emptied, sharing the other values,
+// so the files are never base64-encoded into the JSON.
 func withoutFiles(m protoreflect.Message) protoreflect.Message {
 	out := m.New()
 	m.Range(func(fd protoreflect.FieldDescriptor, v protoreflect.Value) bool {
 		switch {
-		case FileOption(fd) != nil:
+		case fd.IsExtension():
+			out.Set(fd, v)
+		case IsFile(fd):
+			// Empty and not unset: a proto2 required field must be set to marshal.
+			out.Set(fd, protoreflect.ValueOfBytes([]byte{}))
 		case fd.IsMap() && fd.MapValue().Message() != nil:
 			dst := out.Mutable(fd).Map()
 			v.Map().Range(func(k protoreflect.MapKey, value protoreflect.Value) bool {
@@ -151,4 +221,41 @@ func withoutFiles(m protoreflect.Message) protoreflect.Message {
 		return true
 	})
 	return out
+}
+
+// dropFileKeys deletes the file fields from obj, the protojson encoding of md.
+func dropFileKeys(md protoreflect.MessageDescriptor, obj map[string]any) {
+	for i := range md.Fields().Len() {
+		fd := md.Fields().Get(i)
+		name := string(fd.Name())
+		if IsFile(fd) {
+			delete(obj, name)
+			continue
+		}
+		next := fd.Message()
+		if fd.IsMap() {
+			next = fd.MapValue().Message()
+		}
+		if next == nil || isWellKnown(next) {
+			continue
+		}
+		switch value := obj[name].(type) {
+		case []any:
+			for _, item := range value {
+				if child, ok := item.(map[string]any); ok {
+					dropFileKeys(next, child)
+				}
+			}
+		case map[string]any:
+			if !fd.IsMap() {
+				dropFileKeys(next, value)
+				continue
+			}
+			for _, item := range value {
+				if child, ok := item.(map[string]any); ok {
+					dropFileKeys(next, child)
+				}
+			}
+		}
+	}
 }

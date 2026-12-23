@@ -93,7 +93,7 @@ func messageSchema(md protoreflect.MessageDescriptor, opts SchemaOptions, seen m
 
 	for i := 0; i < md.Fields().Len(); i++ {
 		nestedFd := md.Fields().Get(i)
-		if opts.OmitFiles && runtime.FileOption(nestedFd) != nil {
+		if opts.OmitFiles && runtime.IsFile(nestedFd) {
 			continue
 		}
 		name := string(nestedFd.Name())

@@ -1,4 +1,4 @@
-// Copyright 2025 Redpanda Data, Inc.
+// Copyright 2026 Redpanda Data, Inc.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -15,15 +15,12 @@
 package gen
 
 import (
-	"fmt"
-
 	"google.golang.org/protobuf/reflect/protoreflect"
 
 	"github.com/redpanda-data/protoc-gen-go-mcp/pkg/runtime"
 )
 
-// ValidateFileFields checks the (mcp.v1.file) fields md reaches: each is one
-// bytes field outside a oneof, and names string fields of its own message.
+// ValidateFileFields checks the (mcp.v1.file) options of the fields md reaches.
 func ValidateFileFields(md protoreflect.MessageDescriptor) error {
 	return validateFileFields(md, map[protoreflect.FullName]bool{})
 }
@@ -35,34 +32,46 @@ func validateFileFields(md protoreflect.MessageDescriptor, seen map[protoreflect
 	seen[md.FullName()] = true
 	for i := range md.Fields().Len() {
 		fd := md.Fields().Get(i)
-		opt := runtime.FileOption(fd)
-		if opt == nil {
-			next := fd.Message()
-			if fd.IsMap() {
-				next = fd.MapValue().Message()
-			}
-			if err := validateFileFields(next, seen); err != nil {
-				return err
-			}
-			continue
+		if _, err := runtime.FileOption(fd); err != nil {
+			return err
 		}
-		if fd.Kind() != protoreflect.BytesKind || fd.IsList() {
-			return fmt.Errorf("%s must be a single bytes field; for several files, repeat the message that holds it", fd.FullName())
+		next := fd.Message()
+		if fd.IsMap() {
+			next = fd.MapValue().Message()
 		}
-		if oneof := fd.ContainingOneof(); oneof != nil && !oneof.IsSynthetic() {
-			return fmt.Errorf("%s must not be in a oneof", fd.FullName())
+		if err := validateFileFields(next, seen); err != nil {
+			return err
 		}
-		if opt.GetMimeTypeField() == "" {
-			return fmt.Errorf("%s: mime_type_field is required", fd.FullName())
+	}
+	return nil
+}
+
+// ValidateFileExtensions rejects (mcp.v1.file) on the extension fields fd
+// declares, which ValidateFileFields can't reach from a message.
+func ValidateFileExtensions(fd protoreflect.FileDescriptor) error {
+	if err := validateExtensions(fd.Extensions()); err != nil {
+		return err
+	}
+	return validateNestedExtensions(fd.Messages())
+}
+
+func validateNestedExtensions(messages protoreflect.MessageDescriptors) error {
+	for i := range messages.Len() {
+		md := messages.Get(i)
+		if err := validateExtensions(md.Extensions()); err != nil {
+			return err
 		}
-		for _, name := range []string{opt.GetMimeTypeField(), opt.GetUriField()} {
-			if name == "" {
-				continue
-			}
-			sibling := md.Fields().ByName(protoreflect.Name(name))
-			if sibling == nil || sibling.Kind() != protoreflect.StringKind || sibling.IsList() {
-				return fmt.Errorf("%s: %q is not a string field of %s", fd.FullName(), name, md.FullName())
-			}
+		if err := validateNestedExtensions(md.Messages()); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func validateExtensions(extensions protoreflect.ExtensionDescriptors) error {
+	for i := range extensions.Len() {
+		if _, err := runtime.FileOption(extensions.Get(i)); err != nil {
+			return err
 		}
 	}
 	return nil

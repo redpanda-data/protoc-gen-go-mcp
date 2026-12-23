@@ -266,8 +266,13 @@ func asMessageObject(v any) (map[string]any, error) {
 // runs protojson, then rewraps each set oneof into its discriminated object and
 // stringifies any subtree nested beyond DefaultMaxRecursionDepth so the output
 // matches the tool's generated output schema. It is the encode-side inverse of
-// DecodeArguments.
+// DecodeArguments. It keeps (mcp.v1.file) fields as base64; EncodeResult
+// attaches them instead.
 func EncodeMessage(msg proto.Message) (json.RawMessage, error) {
+	return encodeJSON(msg, false)
+}
+
+func encodeJSON(msg proto.Message, omitFiles bool) (json.RawMessage, error) {
 	marshaled, err := (protojson.MarshalOptions{UseProtoNames: true, EmitDefaultValues: true}).Marshal(msg)
 	if err != nil {
 		return nil, err
@@ -277,6 +282,9 @@ func EncodeMessage(msg proto.Message) (json.RawMessage, error) {
 		return nil, err
 	}
 	m := msg.ProtoReflect()
+	if omitFiles {
+		dropFileKeys(m.Descriptor(), obj)
+	}
 	seen := map[protoreflect.FullName]int{m.Descriptor().FullName(): 1}
 	if err := encodeMessage(m, obj, seen); err != nil {
 		return nil, err
@@ -289,13 +297,6 @@ func EncodeMessage(msg proto.Message) (json.RawMessage, error) {
 // depth-limited expansion in gen.messageSchema.
 func encodeMessage(m protoreflect.Message, obj map[string]any, seen map[protoreflect.FullName]int) error {
 	md := m.Descriptor()
-
-	// protojson emits a file field that withoutFiles cleared as "".
-	for i := 0; i < md.Fields().Len(); i++ {
-		if fd := md.Fields().Get(i); FileOption(fd) != nil {
-			delete(obj, string(fd.Name()))
-		}
-	}
 
 	// 1) Recurse into message-typed fields, applying depth stringification and
 	//    nested oneof rewrapping. protojson emits the set oneof member as a flat

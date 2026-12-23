@@ -118,7 +118,7 @@ message Picture {
 }
 ```
 
-`uri_field` names the field that holds a file's URI. An empty field attaches nothing.
+`uri_field` names the field that holds a file's URI. An empty field attaches nothing. The generator rejects the option on a field that can't be a file; `gen.RegisterService` ignores it there. A file inside a `google.protobuf.Any` isn't attached and stays in the JSON as base64, as it does if you call `runtime.EncodeMessage` yourself.
 
 A tool you register yourself with `s.AddTool` attaches files to its result:
 

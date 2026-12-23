@@ -320,6 +320,10 @@ func (g *FileGenerator) getType(fd protoreflect.FieldDescriptor) map[string]any 
 
 func (g *FileGenerator) Generate(packageSuffix string) {
 	file := g.f
+	if err := gen.ValidateFileExtensions(g.f.Desc); err != nil {
+		g.gen.Error(fmt.Errorf("%s: (mcp.v1.file): %w", g.f.Desc.Path(), err))
+		return
+	}
 	if len(g.f.Services) == 0 {
 		return
 	}
