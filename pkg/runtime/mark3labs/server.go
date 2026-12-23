@@ -78,12 +78,28 @@ func (w *server) AddTool(tool runtime.Tool, handler runtime.ToolHandler) {
 			mcpResult.StructuredContent = result.StructuredContent
 		}
 		for _, file := range result.Files {
-			mimeType, err := filetype.Image(file.MIMEType)
+			block, err := fileContent(file)
 			if err != nil {
 				return nil, err
 			}
-			mcpResult.Content = append(mcpResult.Content, mcp.NewImageContent(base64.StdEncoding.EncodeToString(file.Data), mimeType))
+			mcpResult.Content = append(mcpResult.Content, block)
 		}
 		return mcpResult, nil
 	})
+}
+
+func fileContent(file runtime.File) (mcp.Content, error) {
+	kind, mimeType, err := filetype.Classify(file)
+	if err != nil {
+		return nil, err
+	}
+	data := base64.StdEncoding.EncodeToString(file.Data)
+	switch kind {
+	case filetype.Image:
+		return mcp.NewImageContent(data, mimeType), nil
+	case filetype.Audio:
+		return mcp.NewAudioContent(data, mimeType), nil
+	default:
+		return mcp.NewEmbeddedResource(mcp.BlobResourceContents{URI: file.URI, MIMEType: mimeType, Blob: data}), nil
+	}
 }

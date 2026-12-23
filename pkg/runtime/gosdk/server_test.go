@@ -16,6 +16,8 @@ package gosdk
 
 import (
 	"context"
+	"encoding/json"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -54,7 +56,27 @@ func TestAddToolSendsImages(t *testing.T) {
 	}
 }
 
-func TestAddToolRejectsUnsupportedFiles(t *testing.T) {
+func TestToCallToolResultFiles(t *testing.T) {
+	res, err := ToCallToolResult(&runtime.CallToolResult{Text: "files", Files: []runtime.File{
+		{MIMEType: "image/png", Data: []byte("png")},
+		{MIMEType: "audio/wav", Data: []byte("wav")},
+		{MIMEType: "application/pdf", Data: []byte("pdf"), URI: "file:///a.pdf"},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := json.Marshal(res.Content)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := `[{"type":"text","text":"files"},` +
+		`{"type":"image","mimeType":"image/png","data":"cG5n"},` +
+		`{"type":"audio","mimeType":"audio/wav","data":"d2F2"},` +
+		`{"type":"resource","resource":{"uri":"file:///a.pdf","mimeType":"application/pdf","blob":"cGRm"}}]`
+	assertJSONEqual(t, want, got)
+}
+
+func TestAddToolRejectsAFileItCannotSend(t *testing.T) {
 	ctx := context.Background()
 	raw, s := NewServer("test", "0")
 	s.AddTool(runtime.Tool{Name: "report", RawInputSchema: []byte(`{"type":"object"}`)},
@@ -73,13 +95,27 @@ func TestAddToolRejectsUnsupportedFiles(t *testing.T) {
 	defer session.Close()
 
 	_, err = session.CallTool(ctx, &mcp.CallToolParams{Name: "report", Arguments: map[string]any{}})
-	if err == nil || !strings.Contains(err.Error(), `unsupported file type "application/pdf"`) {
-		t.Fatalf("want an unsupported file type error, got %v", err)
+	if err == nil || !strings.Contains(err.Error(), `needs a URI`) {
+		t.Fatalf("want a missing URI error, got %v", err)
 	}
 }
 
 func TestToCallToolResultNil(t *testing.T) {
 	if res, err := ToCallToolResult(nil); res != nil || err != nil {
 		t.Fatalf("want nil, nil, got %v, %v", res, err)
+	}
+}
+
+func assertJSONEqual(t *testing.T, want string, got []byte) {
+	t.Helper()
+	var w, g any
+	if err := json.Unmarshal([]byte(want), &w); err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(got, &g); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(w, g) {
+		t.Fatalf("want %s, got %s", want, got)
 	}
 }

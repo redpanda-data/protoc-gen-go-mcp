@@ -54,7 +54,30 @@ func TestAddToolSendsImagesOnSuccessAndError(t *testing.T) {
 	}
 }
 
-func TestAddToolRejectsUnsupportedFiles(t *testing.T) {
+func TestFileContent(t *testing.T) {
+	for _, tc := range []struct {
+		file runtime.File
+		want string
+	}{
+		{runtime.File{MIMEType: "image/png", Data: []byte("png")}, `{"type":"image","data":"cG5n","mimeType":"image/png"}`},
+		{runtime.File{MIMEType: "audio/wav", Data: []byte("wav")}, `{"type":"audio","data":"d2F2","mimeType":"audio/wav"}`},
+		{runtime.File{MIMEType: "application/pdf", Data: []byte("pdf"), URI: "file:///a.pdf"}, `{"type":"resource","resource":{"uri":"file:///a.pdf","mimeType":"application/pdf","blob":"cGRm"}}`},
+	} {
+		block, err := fileContent(tc.file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, err := json.Marshal(block)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(got) != tc.want {
+			t.Errorf("want %s, got %s", tc.want, got)
+		}
+	}
+}
+
+func TestAddToolRejectsAFileItCannotSend(t *testing.T) {
 	raw, s := NewServer("test", "0")
 	s.AddTool(runtime.Tool{Name: "report", RawInputSchema: []byte(`{"type":"object"}`)},
 		func(context.Context, *runtime.CallToolRequest) (*runtime.CallToolResult, error) {
@@ -73,7 +96,7 @@ func TestAddToolRejectsUnsupportedFiles(t *testing.T) {
 	if err := json.Unmarshal(out, &msg); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(msg.Error.Message, `unsupported file type "application/pdf"`) {
-		t.Fatalf("want an unsupported file type error, got %s", out)
+	if !strings.Contains(msg.Error.Message, `needs a URI`) {
+		t.Fatalf("want a missing URI error, got %s", out)
 	}
 }

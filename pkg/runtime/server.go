@@ -67,8 +67,8 @@ type CallToolResult struct {
 	Text              string
 	StructuredContent any
 	IsError           bool
-	// Files are sent as content blocks after Text. The adapters support image/*
-	// types; a file of any other type fails the call.
+	// Files are sent after Text: images and audio as their own content blocks,
+	// any other type as an embedded resource. A file that can't be sent fails the call.
 	Files []File
 }
 
@@ -77,6 +77,8 @@ type File struct {
 	MIMEType string
 	// Data is the raw file, not base64; the adapters encode it.
 	Data []byte
+	// URI identifies the file. MCP requires it unless the file is image or audio.
+	URI string
 }
 
 // NewToolResultText creates a successful text result.

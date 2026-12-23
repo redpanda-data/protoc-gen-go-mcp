@@ -90,7 +90,7 @@ func (w *server) AddTool(tool runtime.Tool, handler runtime.ToolHandler) {
 }
 
 // ToCallToolResult converts result to its go-sdk form, for callers that run a
-// runtime.ToolHandler themselves. It fails on a file of an unsupported type,
+// runtime.ToolHandler themselves. It fails on a file that can't be sent,
 // and returns nil for a nil result.
 func ToCallToolResult(result *runtime.CallToolResult) (*mcp.CallToolResult, error) {
 	if result == nil {
@@ -98,15 +98,31 @@ func ToCallToolResult(result *runtime.CallToolResult) (*mcp.CallToolResult, erro
 	}
 	content := []mcp.Content{&mcp.TextContent{Text: result.Text}}
 	for _, file := range result.Files {
-		mimeType, err := filetype.Image(file.MIMEType)
+		block, err := fileContent(file)
 		if err != nil {
 			return nil, err
 		}
-		content = append(content, &mcp.ImageContent{MIMEType: mimeType, Data: bytes.Clone(file.Data)})
+		content = append(content, block)
 	}
 	return &mcp.CallToolResult{
 		Content:           content,
 		StructuredContent: result.StructuredContent,
 		IsError:           result.IsError,
 	}, nil
+}
+
+func fileContent(file runtime.File) (mcp.Content, error) {
+	kind, mimeType, err := filetype.Classify(file)
+	if err != nil {
+		return nil, err
+	}
+	data := bytes.Clone(file.Data)
+	switch kind {
+	case filetype.Image:
+		return &mcp.ImageContent{MIMEType: mimeType, Data: data}, nil
+	case filetype.Audio:
+		return &mcp.AudioContent{MIMEType: mimeType, Data: data}, nil
+	default:
+		return &mcp.EmbeddedResource{Resource: &mcp.ResourceContents{URI: file.URI, MIMEType: mimeType, Blob: data}}, nil
+	}
 }

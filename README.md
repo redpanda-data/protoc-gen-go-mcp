@@ -102,18 +102,23 @@ testdatamcp.RegisterTestServiceHandler(s, &srv)
 
 Each RPC method in your protobuf service becomes an MCP tool.
 
-### Returning images
+### Returning files
 
-A tool you register yourself with `s.AddTool` can attach images to its result:
+A tool you register yourself with `s.AddTool` can attach files to its result:
 
 ```go
 return &runtime.CallToolResult{
     Text:  "Page 1",
-    Files: []runtime.File{{MIMEType: "image/png", Data: png}}, // raw bytes, not base64
+    Files: []runtime.File{
+        {MIMEType: "image/png", Data: png}, // raw bytes, not base64
+        {MIMEType: "application/pdf", Data: pdf, URI: "file:///report.pdf"},
+    },
 }, nil
 ```
 
-Only `image/*` types are supported. A file of any other type fails the call.
+`image/*` and `audio/*` files are sent as MCP image and audio content. Any other type is sent as an embedded resource and needs a `URI`. An empty file, an invalid type or a missing `URI` fails the call.
+
+Not every client handles every type, so return only types yours can use.
 
 If you call a `runtime.ToolHandler` yourself, `gosdk.ToCallToolResult` converts its result to the go-sdk type.
 
