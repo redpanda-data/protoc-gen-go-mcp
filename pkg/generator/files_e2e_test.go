@@ -28,6 +28,7 @@ import (
 	"google.golang.org/protobuf/reflect/protoreflect"
 
 	"github.com/redpanda-data/protoc-gen-go-mcp/pkg/gen"
+	mcpv1 "github.com/redpanda-data/protoc-gen-go-mcp/pkg/mcpv1"
 	"github.com/redpanda-data/protoc-gen-go-mcp/pkg/runtime"
 	"github.com/redpanda-data/protoc-gen-go-mcp/pkg/runtime/gosdk"
 	"github.com/redpanda-data/protoc-gen-go-mcp/pkg/runtime/mark3labs"
@@ -44,20 +45,20 @@ func (f fileServer) ReadPage(context.Context, *testdata.ReadPageRequest) (*testd
 	return f.resp, nil
 }
 
-// TestFileFields_EndToEnd calls a tool whose response marks files with
-// (mcp.v1.file) over HTTP, through both registration paths and MCP libraries.
+// TestFileFields_EndToEnd calls a tool whose response holds mcp.v1.File
+// messages over HTTP, through both registration paths and MCP libraries.
 func TestFileFields_EndToEnd(t *testing.T) {
 	t.Parallel()
 
 	resp := &testdata.ReadPageResponse{
 		Text: "page text",
-		Pictures: []*testdata.Attachment{
+		Pictures: []*mcpv1.File{
 			{MimeType: "image/png", Data: []byte("png")},
 			{MimeType: "image/jpeg"},
 			{MimeType: "audio/wav", Data: []byte("wav")},
 		},
-		Source: &testdata.Attachment{MimeType: "application/pdf", Uri: "file:///a.pdf", Data: []byte("pdf")},
-		Extras: map[string]*testdata.Attachment{
+		Source: &mcpv1.File{MimeType: "application/pdf", Uri: "file:///a.pdf", Data: []byte("pdf")},
+		Extras: map[string]*mcpv1.File{
 			"b": {MimeType: "image/png", Data: []byte("b")},
 			"a": {MimeType: "image/png", Data: []byte("a")},
 		},

@@ -2,7 +2,10 @@ load("@rules_go//go:def.bzl", "go_library")
 
 go_library(
     name = "mcpv1",
-    srcs = ["annotations.pb.go"],
+    srcs = [
+        "annotations.pb.go",
+        "file.pb.go",
+    ],
     importpath = "github.com/redpanda-data/protoc-gen-go-mcp/pkg/mcpv1",
     visibility = ["//visibility:public"],
     deps = [

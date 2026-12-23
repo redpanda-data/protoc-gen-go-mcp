@@ -4,7 +4,6 @@ go_library(
     name = "gen",
     srcs = [
         "annotations.go",
-        "files.go",
         "register.go",
         "schema.go",
         "toolname.go",
@@ -31,7 +30,6 @@ go_test(
         "annotations_test.go",
         "codec_property_test.go",
         "discriminated_object_test.go",
-        "files_test.go",
         "mangle_bug_test.go",
         "oneof_shapes_test.go",
         "register_edge_cases_test.go",

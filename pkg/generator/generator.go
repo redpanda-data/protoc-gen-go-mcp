@@ -320,10 +320,6 @@ func (g *FileGenerator) getType(fd protoreflect.FieldDescriptor) map[string]any 
 
 func (g *FileGenerator) Generate(packageSuffix string) {
 	file := g.f
-	if err := gen.ValidateFileExtensions(g.f.Desc); err != nil {
-		g.gen.Error(fmt.Errorf("%s: (mcp.v1.file): %w", g.f.Desc.Path(), err))
-		return
-	}
 	if len(g.f.Services) == 0 {
 		return
 	}
@@ -389,11 +385,6 @@ func (g *FileGenerator) Generate(packageSuffix string) {
 					g.gen.Error(fmt.Errorf("%s: (mcp.v1.tool_name): %w", meth.Desc.FullName(), err))
 					return
 				}
-			}
-
-			if err := gen.ValidateFileFields(meth.Desc.Output()); err != nil {
-				g.gen.Error(fmt.Errorf("%s: (mcp.v1.file): %w", meth.Desc.FullName(), err))
-				return
 			}
 
 			tool := gen.ToolForMethod(meth.Desc, comment)

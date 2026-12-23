@@ -26,7 +26,7 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 //
-// FileService returns files through the (mcp.v1.file) option.
+// FileService returns files as mcp.v1.File messages.
 type FileServiceClient interface {
 	// ReadPage returns a page's text and its pictures.
 	ReadPage(ctx context.Context, in *ReadPageRequest, opts ...grpc.CallOption) (*ReadPageResponse, error)
@@ -54,7 +54,7 @@ func (c *fileServiceClient) ReadPage(ctx context.Context, in *ReadPageRequest, o
 // All implementations must embed UnimplementedFileServiceServer
 // for forward compatibility.
 //
-// FileService returns files through the (mcp.v1.file) option.
+// FileService returns files as mcp.v1.File messages.
 type FileServiceServer interface {
 	// ReadPage returns a page's text and its pictures.
 	ReadPage(context.Context, *ReadPageRequest) (*ReadPageResponse, error)

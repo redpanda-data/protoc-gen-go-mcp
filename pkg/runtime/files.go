@@ -15,18 +15,22 @@
 package runtime
 
 import (
-	"fmt"
 	"slices"
 	"strings"
 
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
+)
 
-	mcpv1 "github.com/redpanda-data/protoc-gen-go-mcp/pkg/mcpv1"
+const (
+	fileMessage protoreflect.FullName = "mcp.v1.File"
+
+	// FileDataField is the field of mcp.v1.File that holds the content.
+	FileDataField protoreflect.Name = "data"
 )
 
 // EncodeResult builds the tool result of a response: its JSON as EncodeMessage
-// writes it, and its (mcp.v1.file) fields as attached files. msg is not changed.
+// writes it, and its mcp.v1.File messages as attached files. msg is not changed.
 func EncodeResult(msg proto.Message) (*CallToolResult, error) {
 	m := msg.ProtoReflect()
 	if !reachesFile(m.Descriptor(), map[protoreflect.FullName]bool{}) {
@@ -39,7 +43,7 @@ func EncodeResult(msg proto.Message) (*CallToolResult, error) {
 	var files []File
 	collectFiles(m, &files)
 	if len(files) > 0 {
-		msg = withoutFiles(m).Interface()
+		msg = withoutFileData(m).Interface()
 	}
 	structured, err := encodeJSON(msg, true)
 	if err != nil {
@@ -50,87 +54,39 @@ func EncodeResult(msg proto.Message) (*CallToolResult, error) {
 	return result, nil
 }
 
-// FileOption returns the (mcp.v1.file) option of a field, or nil if it has none.
-// It returns an error, and no option, for a field that can't be a file.
-func FileOption(fd protoreflect.FieldDescriptor) (*mcpv1.FileField, error) {
-	opt := rawFileOption(fd)
-	if opt == nil {
-		return nil, nil
+// IsFile reports whether md is mcp.v1.File. It matches by name and field types,
+// so it also holds for dynamic messages.
+func IsFile(md protoreflect.MessageDescriptor) bool {
+	if md == nil || md.FullName() != fileMessage {
+		return false
 	}
-	if fd.IsExtension() {
-		return nil, fmt.Errorf("%s must not be an extension field", fd.FullName())
+	has := func(name protoreflect.Name, kind protoreflect.Kind) bool {
+		fd := md.Fields().ByName(name)
+		return fd != nil && fd.Kind() == kind && !fd.IsList()
 	}
-	if fd.Kind() != protoreflect.BytesKind || fd.IsList() {
-		return nil, fmt.Errorf("%s must be a single bytes field; for several files, repeat the message that holds it", fd.FullName())
-	}
-	if oneof := fd.ContainingOneof(); oneof != nil && !oneof.IsSynthetic() {
-		return nil, fmt.Errorf("%s must not be in a oneof", fd.FullName())
-	}
-	if opt.GetMimeTypeField() == "" {
-		return nil, fmt.Errorf("%s: mime_type_field is required", fd.FullName())
-	}
-	for _, name := range []string{opt.GetMimeTypeField(), opt.GetUriField()} {
-		if name == "" {
-			continue
-		}
-		sibling := fd.ContainingMessage().Fields().ByName(protoreflect.Name(name))
-		if sibling == nil || sibling.Kind() != protoreflect.StringKind || sibling.IsList() {
-			return nil, fmt.Errorf("%s: %q is not a string field of %s", fd.FullName(), name, fd.ContainingMessage().FullName())
-		}
-	}
-	return opt, nil
+	return has("mime_type", protoreflect.StringKind) && has(FileDataField, protoreflect.BytesKind) && has("uri", protoreflect.StringKind)
 }
 
-// IsFile reports whether a field has a usable (mcp.v1.file) option.
-func IsFile(fd protoreflect.FieldDescriptor) bool {
-	opt, err := FileOption(fd)
-	return err == nil && opt != nil
+// messageType returns the message a field, list element or map value holds, or
+// nil.
+func messageType(fd protoreflect.FieldDescriptor) protoreflect.MessageDescriptor {
+	if fd.IsMap() {
+		return fd.MapValue().Message()
+	}
+	return fd.Message()
 }
 
-func rawFileOption(fd protoreflect.FieldDescriptor) *mcpv1.FileField {
-	opts := fd.Options()
-	if opts == nil {
-		return nil
-	}
-	var found protoreflect.Message
-	opts.ProtoReflect().Range(func(xd protoreflect.FieldDescriptor, v protoreflect.Value) bool {
-		if xd.FullName() == mcpv1.E_File.TypeDescriptor().FullName() {
-			found, _ = v.Interface().(protoreflect.Message)
-			return false
-		}
-		return true
-	})
-	if found == nil {
-		return nil
-	}
-	if f, ok := found.Interface().(*mcpv1.FileField); ok {
-		return f
-	}
-	// Options decoded with a dynamic resolver hold a *dynamicpb.Message.
-	b, err := proto.Marshal(found.Interface())
-	if err != nil {
-		return nil
-	}
-	f := &mcpv1.FileField{}
-	if err := proto.Unmarshal(b, f); err != nil {
-		return nil
-	}
-	return f
-}
-
-// reachesFile reports whether md or a message it contains has a file field.
+// reachesFile reports whether md is a file or contains one.
 func reachesFile(md protoreflect.MessageDescriptor, seen map[protoreflect.FullName]bool) bool {
 	if md == nil || seen[md.FullName()] {
 		return false
 	}
+	if IsFile(md) {
+		return true
+	}
 	seen[md.FullName()] = true
 	for i := range md.Fields().Len() {
-		fd := md.Fields().Get(i)
-		next := fd.Message()
-		if fd.IsMap() {
-			next = fd.MapValue().Message()
-		}
-		if IsFile(fd) || reachesFile(next, seen) {
+		if reachesFile(messageType(md.Fields().Get(i)), seen) {
 			return true
 		}
 	}
@@ -141,26 +97,23 @@ func reachesFile(md protoreflect.MessageDescriptor, seen map[protoreflect.FullNa
 // the order of the map keys as strings.
 func collectFiles(m protoreflect.Message, files *[]File) {
 	fields := m.Descriptor().Fields()
+	if IsFile(m.Descriptor()) {
+		if data := m.Get(fields.ByName(FileDataField)).Bytes(); len(data) > 0 {
+			*files = append(*files, File{
+				MIMEType: m.Get(fields.ByName("mime_type")).String(),
+				Data:     data,
+				URI:      m.Get(fields.ByName("uri")).String(),
+			})
+		}
+		return
+	}
 	for i := range fields.Len() {
 		fd := fields.Get(i)
-		if !m.Has(fd) {
-			continue
-		}
-		if opt, err := FileOption(fd); err == nil && opt != nil {
-			if data := m.Get(fd).Bytes(); len(data) > 0 {
-				*files = append(*files, File{
-					MIMEType: siblingString(m, opt.GetMimeTypeField()),
-					Data:     data,
-					URI:      siblingString(m, opt.GetUriField()),
-				})
-			}
+		if messageType(fd) == nil || !m.Has(fd) {
 			continue
 		}
 		switch {
 		case fd.IsMap():
-			if fd.MapValue().Message() == nil {
-				continue
-			}
 			values := m.Get(fd).Map()
 			var keys []protoreflect.MapKey
 			values.Range(func(k protoreflect.MapKey, _ protoreflect.Value) bool {
@@ -171,7 +124,6 @@ func collectFiles(m protoreflect.Message, files *[]File) {
 			for _, k := range keys {
 				collectFiles(values.Get(k).Message(), files)
 			}
-		case fd.Message() == nil:
 		case fd.IsList():
 			list := m.Get(fd).List()
 			for j := range list.Len() {
@@ -183,78 +135,64 @@ func collectFiles(m protoreflect.Message, files *[]File) {
 	}
 }
 
-func siblingString(m protoreflect.Message, name string) string {
-	fd := m.Descriptor().Fields().ByName(protoreflect.Name(name))
-	if fd == nil {
-		return ""
-	}
-	return m.Get(fd).String()
-}
-
-// withoutFiles copies m with its file fields emptied, sharing the other values,
-// so the files are never base64-encoded into the JSON.
-func withoutFiles(m protoreflect.Message) protoreflect.Message {
+// withoutFileData copies m without the data of its files, sharing the other
+// values, so the data is never base64-encoded into the JSON.
+func withoutFileData(m protoreflect.Message) protoreflect.Message {
 	out := m.New()
+	isFile := IsFile(m.Descriptor())
 	m.Range(func(fd protoreflect.FieldDescriptor, v protoreflect.Value) bool {
 		switch {
-		case fd.IsExtension():
+		case isFile && fd.Name() == FileDataField:
+		case messageType(fd) == nil || fd.IsExtension():
 			out.Set(fd, v)
-		case IsFile(fd):
-			// Empty and not unset: a proto2 required field must be set to marshal.
-			out.Set(fd, protoreflect.ValueOfBytes([]byte{}))
-		case fd.IsMap() && fd.MapValue().Message() != nil:
+		case fd.IsMap():
 			dst := out.Mutable(fd).Map()
 			v.Map().Range(func(k protoreflect.MapKey, value protoreflect.Value) bool {
-				dst.Set(k, protoreflect.ValueOfMessage(withoutFiles(value.Message())))
+				dst.Set(k, protoreflect.ValueOfMessage(withoutFileData(value.Message())))
 				return true
 			})
-		case fd.IsList() && fd.Message() != nil:
+		case fd.IsList():
 			dst := out.Mutable(fd).List()
 			for i := range v.List().Len() {
-				dst.Append(protoreflect.ValueOfMessage(withoutFiles(v.List().Get(i).Message())))
+				dst.Append(protoreflect.ValueOfMessage(withoutFileData(v.List().Get(i).Message())))
 			}
-		case !fd.IsMap() && !fd.IsList() && fd.Message() != nil:
-			out.Set(fd, protoreflect.ValueOfMessage(withoutFiles(v.Message())))
 		default:
-			out.Set(fd, v)
+			out.Set(fd, protoreflect.ValueOfMessage(withoutFileData(v.Message())))
 		}
 		return true
 	})
 	return out
 }
 
-// dropFileKeys deletes the file fields from obj, the protojson encoding of md.
-func dropFileKeys(md protoreflect.MessageDescriptor, obj map[string]any) {
+// dropFileData deletes the data of files from obj, the protojson encoding of
+// md: protojson writes an empty field too.
+func dropFileData(md protoreflect.MessageDescriptor, obj map[string]any) {
+	if IsFile(md) {
+		delete(obj, string(FileDataField))
+		return
+	}
 	for i := range md.Fields().Len() {
 		fd := md.Fields().Get(i)
-		name := string(fd.Name())
-		if IsFile(fd) {
-			delete(obj, name)
-			continue
-		}
-		next := fd.Message()
-		if fd.IsMap() {
-			next = fd.MapValue().Message()
-		}
+		next := messageType(fd)
 		if next == nil || isWellKnown(next) {
 			continue
 		}
-		switch value := obj[name].(type) {
+		var children []any
+		switch value := obj[string(fd.Name())].(type) {
 		case []any:
-			for _, item := range value {
-				if child, ok := item.(map[string]any); ok {
-					dropFileKeys(next, child)
-				}
-			}
+			children = value
 		case map[string]any:
 			if !fd.IsMap() {
-				dropFileKeys(next, value)
-				continue
+				children = []any{value}
+				break
 			}
 			for _, item := range value {
-				if child, ok := item.(map[string]any); ok {
-					dropFileKeys(next, child)
-				}
+				children = append(children, item)
+			}
+		}
+		for _, item := range children {
+			if child, ok := item.(map[string]any); ok {
+				dropFileData(next, child)
 			}
 		}
 	}

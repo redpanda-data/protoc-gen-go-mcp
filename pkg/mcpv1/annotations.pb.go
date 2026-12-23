@@ -23,63 +23,6 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// FileField names the sibling fields that describe a file. Both are string
-// fields of the same message and stay in the JSON.
-type FileField struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// mime_type_field holds the file's type, such as "image/png". Required.
-	MimeTypeField string `protobuf:"bytes,1,opt,name=mime_type_field,json=mimeTypeField,proto3" json:"mime_type_field,omitempty"`
-	// uri_field holds the file's URI. MCP requires one unless the file is an
-	// image or audio.
-	UriField      string `protobuf:"bytes,2,opt,name=uri_field,json=uriField,proto3" json:"uri_field,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *FileField) Reset() {
-	*x = FileField{}
-	mi := &file_mcp_v1_annotations_proto_msgTypes[0]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *FileField) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*FileField) ProtoMessage() {}
-
-func (x *FileField) ProtoReflect() protoreflect.Message {
-	mi := &file_mcp_v1_annotations_proto_msgTypes[0]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use FileField.ProtoReflect.Descriptor instead.
-func (*FileField) Descriptor() ([]byte, []int) {
-	return file_mcp_v1_annotations_proto_rawDescGZIP(), []int{0}
-}
-
-func (x *FileField) GetMimeTypeField() string {
-	if x != nil {
-		return x.MimeTypeField
-	}
-	return ""
-}
-
-func (x *FileField) GetUriField() string {
-	if x != nil {
-		return x.UriField
-	}
-	return ""
-}
-
 // ToolAnnotations mirrors the MCP ToolAnnotations object. An unset hint
 // is left out of the tool definition, so the client applies the MCP
 // default noted on each field.
@@ -106,7 +49,7 @@ type ToolAnnotations struct {
 
 func (x *ToolAnnotations) Reset() {
 	*x = ToolAnnotations{}
-	mi := &file_mcp_v1_annotations_proto_msgTypes[1]
+	mi := &file_mcp_v1_annotations_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -118,7 +61,7 @@ func (x *ToolAnnotations) String() string {
 func (*ToolAnnotations) ProtoMessage() {}
 
 func (x *ToolAnnotations) ProtoReflect() protoreflect.Message {
-	mi := &file_mcp_v1_annotations_proto_msgTypes[1]
+	mi := &file_mcp_v1_annotations_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -131,7 +74,7 @@ func (x *ToolAnnotations) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToolAnnotations.ProtoReflect.Descriptor instead.
 func (*ToolAnnotations) Descriptor() ([]byte, []int) {
-	return file_mcp_v1_annotations_proto_rawDescGZIP(), []int{1}
+	return file_mcp_v1_annotations_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *ToolAnnotations) GetTitle() string {
@@ -186,14 +129,6 @@ var file_mcp_v1_annotations_proto_extTypes = []protoimpl.ExtensionInfo{
 		Tag:           "bytes,58801,opt,name=tool_annotations",
 		Filename:      "mcp/v1/annotations.proto",
 	},
-	{
-		ExtendedType:  (*descriptorpb.FieldOptions)(nil),
-		ExtensionType: (*FileField)(nil),
-		Field:         58802,
-		Name:          "mcp.v1.file",
-		Tag:           "bytes,58802,opt,name=file",
-		Filename:      "mcp/v1/annotations.proto",
-	},
 }
 
 // Extension fields to descriptorpb.MethodOptions.
@@ -236,32 +171,11 @@ var (
 	E_ToolAnnotations = &file_mcp_v1_annotations_proto_extTypes[1]
 )
 
-// Extension fields to descriptorpb.FieldOptions.
-var (
-	// file marks a bytes field of a response as a file: it is attached to the
-	// tool result as an image, audio or embedded resource, and left out of the
-	// JSON and the output schema. The message holding the field may be repeated,
-	// which attaches one file per element, in order:
-	//
-	//	message Picture {
-	//	  string mime_type = 1;
-	//	  bytes data = 2 [(mcp.v1.file) = { mime_type_field: "mime_type" }];
-	//	}
-	//
-	// An empty field attaches nothing. The option has no effect in a request.
-	//
-	// optional mcp.v1.FileField file = 58802;
-	E_File = &file_mcp_v1_annotations_proto_extTypes[2]
-)
-
 var File_mcp_v1_annotations_proto protoreflect.FileDescriptor
 
 const file_mcp_v1_annotations_proto_rawDesc = "" +
 	"\n" +
-	"\x18mcp/v1/annotations.proto\x12\x06mcp.v1\x1a google/protobuf/descriptor.proto\"P\n" +
-	"\tFileField\x12&\n" +
-	"\x0fmime_type_field\x18\x01 \x01(\tR\rmimeTypeField\x12\x1b\n" +
-	"\turi_field\x18\x02 \x01(\tR\buriField\"\xf5\x01\n" +
+	"\x18mcp/v1/annotations.proto\x12\x06mcp.v1\x1a google/protobuf/descriptor.proto\"\xf5\x01\n" +
 	"\x0fToolAnnotations\x12\x14\n" +
 	"\x05title\x18\x01 \x01(\tR\x05title\x12 \n" +
 	"\tread_only\x18\x02 \x01(\bH\x00R\breadOnly\x88\x01\x01\x12%\n" +
@@ -277,8 +191,7 @@ const file_mcp_v1_annotations_proto_rawDesc = "" +
 	"\v_idempotentB\r\n" +
 	"\v_open_world:=\n" +
 	"\ttool_name\x12\x1e.google.protobuf.MethodOptions\x18\xb0\xcb\x03 \x01(\tR\btoolName:d\n" +
-	"\x10tool_annotations\x12\x1e.google.protobuf.MethodOptions\x18\xb1\xcb\x03 \x01(\v2\x17.mcp.v1.ToolAnnotationsR\x0ftoolAnnotations:F\n" +
-	"\x04file\x12\x1d.google.protobuf.FieldOptions\x18\xb2\xcb\x03 \x01(\v2\x11.mcp.v1.FileFieldR\x04fileB<Z:github.com/redpanda-data/protoc-gen-go-mcp/pkg/mcpv1;mcpv1b\x06proto3"
+	"\x10tool_annotations\x12\x1e.google.protobuf.MethodOptions\x18\xb1\xcb\x03 \x01(\v2\x17.mcp.v1.ToolAnnotationsR\x0ftoolAnnotationsB<Z:github.com/redpanda-data/protoc-gen-go-mcp/pkg/mcpv1;mcpv1b\x06proto3"
 
 var (
 	file_mcp_v1_annotations_proto_rawDescOnce sync.Once
@@ -292,23 +205,22 @@ func file_mcp_v1_annotations_proto_rawDescGZIP() []byte {
 	return file_mcp_v1_annotations_proto_rawDescData
 }
 
-var file_mcp_v1_annotations_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
-var file_mcp_v1_annotations_proto_goTypes = []any{
-	(*FileField)(nil),                  // 0: mcp.v1.FileField
-	(*ToolAnnotations)(nil),            // 1: mcp.v1.ToolAnnotations
-	(*descriptorpb.MethodOptions)(nil), // 2: google.protobuf.MethodOptions
-	(*descriptorpb.FieldOptions)(nil),  // 3: google.protobuf.FieldOptions
-}
+var (
+	file_mcp_v1_annotations_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
+	file_mcp_v1_annotations_proto_goTypes  = []any{
+		(*ToolAnnotations)(nil),            // 0: mcp.v1.ToolAnnotations
+		(*descriptorpb.MethodOptions)(nil), // 1: google.protobuf.MethodOptions
+	}
+)
+
 var file_mcp_v1_annotations_proto_depIdxs = []int32{
-	2, // 0: mcp.v1.tool_name:extendee -> google.protobuf.MethodOptions
-	2, // 1: mcp.v1.tool_annotations:extendee -> google.protobuf.MethodOptions
-	3, // 2: mcp.v1.file:extendee -> google.protobuf.FieldOptions
-	1, // 3: mcp.v1.tool_annotations:type_name -> mcp.v1.ToolAnnotations
-	0, // 4: mcp.v1.file:type_name -> mcp.v1.FileField
-	5, // [5:5] is the sub-list for method output_type
-	5, // [5:5] is the sub-list for method input_type
-	3, // [3:5] is the sub-list for extension type_name
-	0, // [0:3] is the sub-list for extension extendee
+	1, // 0: mcp.v1.tool_name:extendee -> google.protobuf.MethodOptions
+	1, // 1: mcp.v1.tool_annotations:extendee -> google.protobuf.MethodOptions
+	0, // 2: mcp.v1.tool_annotations:type_name -> mcp.v1.ToolAnnotations
+	3, // [3:3] is the sub-list for method output_type
+	3, // [3:3] is the sub-list for method input_type
+	2, // [2:3] is the sub-list for extension type_name
+	0, // [0:2] is the sub-list for extension extendee
 	0, // [0:0] is the sub-list for field type_name
 }
 
@@ -317,15 +229,15 @@ func file_mcp_v1_annotations_proto_init() {
 	if File_mcp_v1_annotations_proto != nil {
 		return
 	}
-	file_mcp_v1_annotations_proto_msgTypes[1].OneofWrappers = []any{}
+	file_mcp_v1_annotations_proto_msgTypes[0].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_mcp_v1_annotations_proto_rawDesc), len(file_mcp_v1_annotations_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   2,
-			NumExtensions: 3,
+			NumMessages:   1,
+			NumExtensions: 2,
 			NumServices:   0,
 		},
 		GoTypes:           file_mcp_v1_annotations_proto_goTypes,

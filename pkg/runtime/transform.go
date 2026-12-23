@@ -266,8 +266,8 @@ func asMessageObject(v any) (map[string]any, error) {
 // runs protojson, then rewraps each set oneof into its discriminated object and
 // stringifies any subtree nested beyond DefaultMaxRecursionDepth so the output
 // matches the tool's generated output schema. It is the encode-side inverse of
-// DecodeArguments. It keeps (mcp.v1.file) fields as base64; EncodeResult
-// attaches them instead.
+// DecodeArguments. It keeps the data of mcp.v1.File messages as base64;
+// EncodeResult attaches it instead.
 func EncodeMessage(msg proto.Message) (json.RawMessage, error) {
 	return encodeJSON(msg, false)
 }
@@ -283,7 +283,7 @@ func encodeJSON(msg proto.Message, omitFiles bool) (json.RawMessage, error) {
 	}
 	m := msg.ProtoReflect()
 	if omitFiles {
-		dropFileKeys(m.Descriptor(), obj)
+		dropFileData(m.Descriptor(), obj)
 	}
 	seen := map[protoreflect.FullName]int{m.Descriptor().FullName(): 1}
 	if err := encodeMessage(m, obj, seen); err != nil {

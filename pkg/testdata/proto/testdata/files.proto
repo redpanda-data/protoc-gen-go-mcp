@@ -3,8 +3,9 @@ syntax = "proto3";
 package testdata;
 
 import "mcp/v1/annotations.proto";
+import "mcp/v1/file.proto";
 
-// FileService returns files through the (mcp.v1.file) option.
+// FileService returns files as mcp.v1.File messages.
 service FileService {
   // ReadPage returns a page's text and its pictures.
   rpc ReadPage(ReadPageRequest) returns (ReadPageResponse) {
@@ -19,17 +20,8 @@ message ReadPageRequest {
 message ReadPageResponse {
   string text = 1;
   // The page's pictures, attached in this order.
-  repeated Attachment pictures = 2;
+  repeated mcp.v1.File pictures = 2;
   // The page itself.
-  Attachment source = 3;
-  map<string, Attachment> extras = 4;
-}
-
-message Attachment {
-  string mime_type = 1;
-  string uri = 2;
-  bytes data = 3 [(mcp.v1.file) = {
-    mime_type_field: "mime_type"
-    uri_field: "uri"
-  }];
+  mcp.v1.File source = 3;
+  map<string, mcp.v1.File> extras = 4;
 }

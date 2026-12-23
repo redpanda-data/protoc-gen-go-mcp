@@ -39,8 +39,8 @@ type SchemaOptions struct {
 	// (though it's not strictly enforced), so the default keeps total depth
 	// manageable while still giving LLMs useful field-level detail.
 	MaxRecursionDepth int
-	// OmitFiles leaves out the (mcp.v1.file) fields, which a tool result
-	// carries as attached files and not in its JSON.
+	// OmitFiles leaves out the data of mcp.v1.File messages, which a tool
+	// result carries as attached files and not in its JSON.
 	OmitFiles bool
 }
 
@@ -90,10 +90,11 @@ func messageSchema(md protoreflect.MessageDescriptor, opts SchemaOptions, seen m
 	normalFields := map[string]any{}
 	// oneofMembers collects member field schemas per oneof, in declaration order.
 	oneofMembers := map[string]*orderedMap{}
+	omitData := opts.OmitFiles && runtime.IsFile(md)
 
 	for i := 0; i < md.Fields().Len(); i++ {
 		nestedFd := md.Fields().Get(i)
-		if opts.OmitFiles && runtime.IsFile(nestedFd) {
+		if omitData && nestedFd.Name() == runtime.FileDataField {
 			continue
 		}
 		name := string(nestedFd.Name())

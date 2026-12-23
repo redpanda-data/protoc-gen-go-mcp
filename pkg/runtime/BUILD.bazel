@@ -12,7 +12,6 @@ go_library(
     importpath = "github.com/redpanda-data/protoc-gen-go-mcp/pkg/runtime",
     visibility = ["//visibility:public"],
     deps = [
-        "//pkg/mcpv1",
         "@com_connectrpc_connect//:connect",
         "@com_github_redpanda_data_common_go_api//errors",
         "@org_golang_google_genproto_googleapis_rpc//status",
@@ -54,6 +53,7 @@ go_test(
         "@org_golang_google_protobuf//proto",
         "@org_golang_google_protobuf//reflect/protodesc",
         "@org_golang_google_protobuf//reflect/protoreflect",
+        "@org_golang_google_protobuf//reflect/protoregistry",
         "@org_golang_google_protobuf//testing/protocmp",
         "@org_golang_google_protobuf//types/descriptorpb",
         "@org_golang_google_protobuf//types/dynamicpb",

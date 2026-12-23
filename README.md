@@ -104,21 +104,18 @@ Each RPC method in your protobuf service becomes an MCP tool.
 
 ### Returning files
 
-Mark a `bytes` field of a response with `(mcp.v1.file)` and the generated tool attaches it to the result as a file. The bytes stay out of the JSON and the output schema. To return several files, repeat the message that holds the field:
+Use `mcp.v1.File` in a response and the generated tool attaches it to the result as a file. Its `data` stays out of the JSON and the output schema:
 
 ```protobuf
+import "mcp/v1/file.proto";
+
 message ReadPageResponse {
   string text = 1;
-  repeated Picture pictures = 2;
-}
-
-message Picture {
-  string mime_type = 1;
-  bytes data = 2 [(mcp.v1.file) = {mime_type_field: "mime_type"}];
+  repeated mcp.v1.File pictures = 2;
 }
 ```
 
-`uri_field` names the field that holds a file's URI. An empty field attaches nothing. The generator rejects the option on a field that can't be a file; `gen.RegisterService` ignores it there. A file inside a `google.protobuf.Any` isn't attached and stays in the JSON as base64, as it does if you call `runtime.EncodeMessage` yourself.
+A `File` can be anywhere in the response: a field, a list, a map or a nested message. One without `data` attaches nothing. A `File` inside a `google.protobuf.Any` isn't attached and stays in the JSON as base64, as it does if you call `runtime.EncodeMessage` yourself.
 
 A tool you register yourself with `s.AddTool` attaches files to its result:
 

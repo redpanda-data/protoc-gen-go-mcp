@@ -7,7 +7,7 @@
 package testdata
 
 import (
-	_ "github.com/redpanda-data/protoc-gen-go-mcp/pkg/mcpv1"
+	mcpv1 "github.com/redpanda-data/protoc-gen-go-mcp/pkg/mcpv1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -70,10 +70,10 @@ type ReadPageResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Text  string                 `protobuf:"bytes,1,opt,name=text,proto3" json:"text,omitempty"`
 	// The page's pictures, attached in this order.
-	Pictures []*Attachment `protobuf:"bytes,2,rep,name=pictures,proto3" json:"pictures,omitempty"`
+	Pictures []*mcpv1.File `protobuf:"bytes,2,rep,name=pictures,proto3" json:"pictures,omitempty"`
 	// The page itself.
-	Source        *Attachment            `protobuf:"bytes,3,opt,name=source,proto3" json:"source,omitempty"`
-	Extras        map[string]*Attachment `protobuf:"bytes,4,rep,name=extras,proto3" json:"extras,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Source        *mcpv1.File            `protobuf:"bytes,3,opt,name=source,proto3" json:"source,omitempty"`
+	Extras        map[string]*mcpv1.File `protobuf:"bytes,4,rep,name=extras,proto3" json:"extras,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -115,83 +115,23 @@ func (x *ReadPageResponse) GetText() string {
 	return ""
 }
 
-func (x *ReadPageResponse) GetPictures() []*Attachment {
+func (x *ReadPageResponse) GetPictures() []*mcpv1.File {
 	if x != nil {
 		return x.Pictures
 	}
 	return nil
 }
 
-func (x *ReadPageResponse) GetSource() *Attachment {
+func (x *ReadPageResponse) GetSource() *mcpv1.File {
 	if x != nil {
 		return x.Source
 	}
 	return nil
 }
 
-func (x *ReadPageResponse) GetExtras() map[string]*Attachment {
+func (x *ReadPageResponse) GetExtras() map[string]*mcpv1.File {
 	if x != nil {
 		return x.Extras
-	}
-	return nil
-}
-
-type Attachment struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	MimeType      string                 `protobuf:"bytes,1,opt,name=mime_type,json=mimeType,proto3" json:"mime_type,omitempty"`
-	Uri           string                 `protobuf:"bytes,2,opt,name=uri,proto3" json:"uri,omitempty"`
-	Data          []byte                 `protobuf:"bytes,3,opt,name=data,proto3" json:"data,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *Attachment) Reset() {
-	*x = Attachment{}
-	mi := &file_testdata_files_proto_msgTypes[2]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *Attachment) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*Attachment) ProtoMessage() {}
-
-func (x *Attachment) ProtoReflect() protoreflect.Message {
-	mi := &file_testdata_files_proto_msgTypes[2]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use Attachment.ProtoReflect.Descriptor instead.
-func (*Attachment) Descriptor() ([]byte, []int) {
-	return file_testdata_files_proto_rawDescGZIP(), []int{2}
-}
-
-func (x *Attachment) GetMimeType() string {
-	if x != nil {
-		return x.MimeType
-	}
-	return ""
-}
-
-func (x *Attachment) GetUri() string {
-	if x != nil {
-		return x.Uri
-	}
-	return ""
-}
-
-func (x *Attachment) GetData() []byte {
-	if x != nil {
-		return x.Data
 	}
 	return nil
 }
@@ -200,23 +140,17 @@ var File_testdata_files_proto protoreflect.FileDescriptor
 
 const file_testdata_files_proto_rawDesc = "" +
 	"\n" +
-	"\x14testdata/files.proto\x12\btestdata\x1a\x18mcp/v1/annotations.proto\"%\n" +
+	"\x14testdata/files.proto\x12\btestdata\x1a\x18mcp/v1/annotations.proto\x1a\x11mcp/v1/file.proto\"%\n" +
 	"\x0fReadPageRequest\x12\x12\n" +
-	"\x04page\x18\x01 \x01(\x05R\x04page\"\x97\x02\n" +
+	"\x04page\x18\x01 \x01(\x05R\x04page\"\xff\x01\n" +
 	"\x10ReadPageResponse\x12\x12\n" +
-	"\x04text\x18\x01 \x01(\tR\x04text\x120\n" +
-	"\bpictures\x18\x02 \x03(\v2\x14.testdata.AttachmentR\bpictures\x12,\n" +
-	"\x06source\x18\x03 \x01(\v2\x14.testdata.AttachmentR\x06source\x12>\n" +
-	"\x06extras\x18\x04 \x03(\v2&.testdata.ReadPageResponse.ExtrasEntryR\x06extras\x1aO\n" +
+	"\x04text\x18\x01 \x01(\tR\x04text\x12(\n" +
+	"\bpictures\x18\x02 \x03(\v2\f.mcp.v1.FileR\bpictures\x12$\n" +
+	"\x06source\x18\x03 \x01(\v2\f.mcp.v1.FileR\x06source\x12>\n" +
+	"\x06extras\x18\x04 \x03(\v2&.testdata.ReadPageResponse.ExtrasEntryR\x06extras\x1aG\n" +
 	"\vExtrasEntry\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12*\n" +
-	"\x05value\x18\x02 \x01(\v2\x14.testdata.AttachmentR\x05value:\x028\x01\"e\n" +
-	"\n" +
-	"Attachment\x12\x1b\n" +
-	"\tmime_type\x18\x01 \x01(\tR\bmimeType\x12\x10\n" +
-	"\x03uri\x18\x02 \x01(\tR\x03uri\x12(\n" +
-	"\x04data\x18\x03 \x01(\fB\x14\x92\xdb\x1c\x10\n" +
-	"\tmime_type\x12\x03uriR\x04data2_\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\"\n" +
+	"\x05value\x18\x02 \x01(\v2\f.mcp.v1.FileR\x05value:\x028\x012_\n" +
 	"\vFileService\x12P\n" +
 	"\bReadPage\x12\x19.testdata.ReadPageRequest\x1a\x1a.testdata.ReadPageResponse\"\r\x82\xdb\x1c\tread_pageB\xa3\x01\n" +
 	"\fcom.testdataB\n" +
@@ -234,18 +168,18 @@ func file_testdata_files_proto_rawDescGZIP() []byte {
 	return file_testdata_files_proto_rawDescData
 }
 
-var file_testdata_files_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_testdata_files_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
 var file_testdata_files_proto_goTypes = []any{
 	(*ReadPageRequest)(nil),  // 0: testdata.ReadPageRequest
 	(*ReadPageResponse)(nil), // 1: testdata.ReadPageResponse
-	(*Attachment)(nil),       // 2: testdata.Attachment
-	nil,                      // 3: testdata.ReadPageResponse.ExtrasEntry
+	nil,                      // 2: testdata.ReadPageResponse.ExtrasEntry
+	(*mcpv1.File)(nil),       // 3: mcp.v1.File
 }
 var file_testdata_files_proto_depIdxs = []int32{
-	2, // 0: testdata.ReadPageResponse.pictures:type_name -> testdata.Attachment
-	2, // 1: testdata.ReadPageResponse.source:type_name -> testdata.Attachment
-	3, // 2: testdata.ReadPageResponse.extras:type_name -> testdata.ReadPageResponse.ExtrasEntry
-	2, // 3: testdata.ReadPageResponse.ExtrasEntry.value:type_name -> testdata.Attachment
+	3, // 0: testdata.ReadPageResponse.pictures:type_name -> mcp.v1.File
+	3, // 1: testdata.ReadPageResponse.source:type_name -> mcp.v1.File
+	2, // 2: testdata.ReadPageResponse.extras:type_name -> testdata.ReadPageResponse.ExtrasEntry
+	3, // 3: testdata.ReadPageResponse.ExtrasEntry.value:type_name -> mcp.v1.File
 	0, // 4: testdata.FileService.ReadPage:input_type -> testdata.ReadPageRequest
 	1, // 5: testdata.FileService.ReadPage:output_type -> testdata.ReadPageResponse
 	5, // [5:6] is the sub-list for method output_type
@@ -266,7 +200,7 @@ func file_testdata_files_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_testdata_files_proto_rawDesc), len(file_testdata_files_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   4,
+			NumMessages:   3,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
